@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('server.js',{force:true})\"",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/data/usUkMeals.test.ts src/utils/social.test.ts src/utils/nutrition.test.ts src/utils/nutritionIntelligence.test.ts src/utils/aiPlan.test.ts src/utils/format.test.ts src/utils/aiVoice.test.ts src/utils/aiPhoto.test.ts src/utils/voice.test.ts src/utils/recipeImport.test.ts packages/design-tokens/src/index.test.ts packages/domain/src/index.test.ts packages/nutrition-engine/src/index.test.ts server/v1/router.test.ts",
+    "test": "node --import tsx --test src/data/usUkMeals.test.ts src/utils/social.test.ts src/utils/nutrition.test.ts src/utils/nutritionIntelligence.test.ts src/utils/aiPlan.test.ts src/utils/format.test.ts src/utils/aiVoice.test.ts src/utils/aiPhoto.test.ts src/utils/voice.test.ts src/utils/recipeImport.test.ts packages/design-tokens/src/index.test.ts packages/domain/src/index.test.ts packages/nutrition-engine/src/index.test.ts server/v1/router.test.ts server/ai/orchestrator.test.ts",
     "server": "tsx server.ts",
     "generate:regional-foods": "tsx server/scripts/generateRegionalFoods.ts",
     "db:validate": "prisma validate",

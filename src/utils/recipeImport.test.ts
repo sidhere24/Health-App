@@ -27,6 +27,32 @@ test('recipeToMeal converts SpoonCharacterRecipeInfo with matched foods', () => 
   assert.ok(!meal.ingredients.some((i) => i.foodId === 'salt'));
 });
 
+test('recipeToMeal converts US/imperial/culinary units accurately per serving', () => {
+  const info = {
+    id: 9876,
+    title: 'Atlantic Chicken & Oats Power Bowl',
+    readyInMinutes: 15,
+    servings: 2,
+    nutrition: { calories: 540, protein: 42, fat: 14, carbs: 52, fiber: 8 },
+    extendedIngredients: [
+      { id: 1, name: 'chicken breast', amount: 12, unit: 'ounces' },
+      { id: 2, name: 'oats', amount: 2, unit: 'cups' },
+      { id: 3, name: 'spinach', amount: 4, unit: 'tablespoons' },
+    ],
+  };
+  const meal = recipeToMeal(info, 'lunch');
+  assert.ok(meal);
+  const chicken = meal.ingredients.find((i) => i.foodId === 'chicken_breast');
+  const oats = meal.ingredients.find((i) => i.foodId === 'rolled_oats');
+  const spinach = meal.ingredients.find((i) => i.foodId === 'spinach');
+  // 12 oz = 340.19g / 2 servings = 170g
+  assert.ok(chicken && chicken.grams >= 168 && chicken.grams <= 172);
+  // 2 cups = 480g / 2 servings = 240g
+  assert.ok(oats && oats.grams === 240);
+  // 4 tbsp = 60g / 2 servings = 30g
+  assert.ok(spinach && spinach.grams === 30);
+});
+
 test('recipeToMeal returns null when no ingredients match', () => {
   const info = {
     id: 5,

@@ -1,12 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
-import { normalizeIdentifyResponse, type PhotoIdentifyResult } from '../src/utils/aiPhoto.ts';
+import { type PhotoIdentifyResult } from '../src/utils/aiPhoto.ts';
+import { AiOrchestrator, AiPhotoOutputSchema } from './ai/orchestrator.ts';
 
-export async function identifyFromPhoto(imageDataUrl: string): Promise<PhotoIdentifyResult> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new Error('GEMINI_API_KEY is not configured');
-
-  const ai = new GoogleGenAI({ apiKey });
-
+export async function identifyFromPhoto(
+  imageDataUrl: string,
+  orchestrator = new AiOrchestrator(),
+  userId?: string
+): Promise<PhotoIdentifyResult> {
   const [header, base64] = imageDataUrl.split(',');
   const mime = (header ?? '').replace('data:', '').replace(';base64', '').trim() || 'image/jpeg';
 
@@ -17,8 +16,9 @@ Rules:
 - Keep to the 10 most prominent items, grams should be reasonable estimates.
 - Return only the JSON object, no markdown.`;
 
-  const result = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+  const result = await orchestrator.runStructuredJson({
+    operation: 'photo',
+    schema: AiPhotoOutputSchema,
     contents: [
       {
         role: 'user',
@@ -28,8 +28,12 @@ Rules:
         ],
       },
     ],
-    config: { responseMimeType: 'application/json', temperature: 0.4 },
+    temperature: 0.4,
+    userId,
   });
 
-  return normalizeIdentifyResponse(result.text ?? '');
+  return {
+    foods: result.foods,
+    note: result.note ?? 'AI meal estimate',
+  };
 }

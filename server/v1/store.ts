@@ -442,6 +442,23 @@ export class V1Store {
     return clone(next);
   }
 
+  incrementAiUsage(
+    userId: string,
+    kind: 'plan' | 'voice' | 'photo' | 'lab'
+  ): StoredSubscription {
+    const current = this.getSubscription(userId).subscription;
+    const next: StoredSubscription = {
+      ...current,
+      aiPlansUsed: current.aiPlansUsed + (kind === 'plan' ? 1 : 0),
+      aiVoiceUsed: current.aiVoiceUsed + (kind === 'voice' || kind === 'photo' ? 1 : 0),
+      aiLabUsed: current.aiLabUsed + (kind === 'lab' ? 1 : 0),
+      updatedAt: new Date().toISOString(),
+    };
+    this.db.subscriptions[userId] = next;
+    this.persist();
+    return clone(next);
+  }
+
   appendAuditLog(userId: string | null, action: string, detail: string): void {
     this.db.auditLogs.push({
       id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,

@@ -1,3 +1,4 @@
+import { REGIONAL_FOODS } from '../src/data/regionalFoods.ts';
 import { getSpoonacularApiKey, cachedGet } from './spoonacular.ts';
 import type { HormonalPathway, LocationId, MarketChannel, WholeFood } from '../src/types/nutrition';
 
@@ -152,8 +153,9 @@ async function spoonInfo(id: number): Promise<SpoonIngredientInfo | null> {
 }
 
 export async function generateRegionalFoods(regionId: string): Promise<WholeFood[]> {
+  const staticBaseline = REGIONAL_FOODS[regionId] ?? [];
   const queries = REGION_FOOD_QUERIES[regionId];
-  if (!queries || !getSpoonacularApiKey()) return [];
+  if (!queries || !getSpoonacularApiKey()) return staticBaseline;
 
   const seenIds = new Set<string>();
   const seenNames = new Set<string>();

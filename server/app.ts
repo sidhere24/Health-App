@@ -1,32 +1,34 @@
-import express, { type Express } from 'express';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import express, { type Express, type Request } from 'express';
+import { Type } from '@google/genai';
+import { z } from 'zod';
 import { identifyFromPhoto } from './aiPhoto.ts';
 import { generateAiPlan } from './aiPlanner.ts';
 import { parseVoiceCommand } from './aiVoice.ts';
+import {
+  AiOrchestrator,
+  AiOrchestratorError,
+  getConfiguredGeminiModel,
+} from './ai/orchestrator.ts';
 import { generateRegionalFoods } from './regionalFoods.ts';
 import { getRecipeInformation, searchRecipes } from './spoonacular.ts';
 import type { AiPlanInput, AiPlanProfile } from './types';
+import { parseCookieHeader, verifyAccessToken } from './v1/auth.ts';
 import { createV1Router } from './v1/router.ts';
 import { type StoreMode, V1Store } from './v1/store.ts';
 import type { MacroTargets } from '../src/types/nutrition';
 import { normalizeAiLocalMealPlan, validateLocalPlanRequest } from '../src/utils/aiMealPlan.ts';
 import { normalizeLabAiReport, validateLabInsightRequest } from '../src/utils/labInsights.ts';
 
-const MODEL_NAME = 'gemini-4-hydrogen';
-
-function createGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    return null;
+function getOptionalUserId(req: Request): string | undefined {
+  const authHeader = req.headers.authorization;
+  let token: string | undefined;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    token = authHeader.slice(7).trim();
+  } else {
+    token = parseCookieHeader(req.headers.cookie).hp_access;
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  if (!token) return undefined;
+  return verifyAccessToken(token)?.sub;
 }
 
 const LOCAL_MEAL_PLAN_SCHEMA = {
@@ -371,6 +373,7 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
     mode: options.storeMode ?? (process.env.HYDRAPREP_STORE === 'memory' ? 'memory' : 'file'),
     filePath: options.storeFilePath,
   });
+  const orchestrator = new AiOrchestrator({ store });
 
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -445,9 +448,12 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
 
   app.post('/api/ai/plan', async (req, res) => {
     try {
-      const plan = await generateAiPlan(req.body as AiPlanInput);
+      const plan = await generateAiPlan(req.body as AiPlanInput, orchestrator, getOptionalUserId(req));
       return res.json(plan);
     } catch (error) {
+      if (error instanceof AiOrchestratorError) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
       const message = error instanceof Error ? error.message : String(error);
       if (/not configured/i.test(message)) {
         return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
@@ -464,9 +470,17 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
         profile: AiPlanProfile;
         targets: MacroTargets;
       };
-      const action = await parseVoiceCommand(text, { profile, targets });
+      const action = await parseVoiceCommand(
+        text,
+        { profile, targets },
+        orchestrator,
+        getOptionalUserId(req)
+      );
       return res.json(action);
     } catch (error) {
+      if (error instanceof AiOrchestratorError) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
       const message = error instanceof Error ? error.message : String(error);
       if (/not configured/i.test(message)) {
         return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
@@ -479,9 +493,12 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
   app.post('/api/ai/identify', express.json({ limit: '6mb' }), async (req, res) => {
     try {
       const { image } = req.body as { image: string };
-      const result = await identifyFromPhoto(image);
+      const result = await identifyFromPhoto(image, orchestrator, getOptionalUserId(req));
       return res.json(result);
     } catch (error) {
+      if (error instanceof AiOrchestratorError) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
       const message = error instanceof Error ? error.message : String(error);
       if (/not configured/i.test(message)) {
         return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
@@ -495,14 +512,6 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
     const validated = validateLocalPlanRequest(req.body);
     if (!validated.ok) {
       return res.status(400).json({ error: validated.error });
-    }
-
-    const ai = createGeminiClient();
-    if (!ai) {
-      return res.status(503).json({
-        error:
-          'Gemini API key is not configured yet. Please add GEMINI_API_KEY in the Settings > Secrets panel and try again.',
-      });
     }
 
     const input = validated.data;
@@ -545,35 +554,16 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
       .join('\n');
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const parsed = await orchestrator.runStructuredJson({
+        operation: 'plan',
+        schema: z.record(z.string(), z.unknown()),
         contents: prompt,
-        config: {
-          systemInstruction:
-            'You are a clinical sports nutritionist and regional meal-prep specialist. Output strictly valid JSON matching the schema. Use authentic, affordable whole foods genuinely found in the user location, accurate USDA/IFCT per-100g nutrition values, and zero ultra-processed supplements.',
-          responseMimeType: 'application/json',
-          responseSchema: LOCAL_MEAL_PLAN_SCHEMA,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.LOW,
-          },
-        },
+        systemInstruction:
+          'You are a clinical sports nutritionist and regional meal-prep specialist. Output strictly valid JSON matching the schema. Use authentic, affordable whole foods genuinely found in the user location, accurate USDA/IFCT per-100g nutrition values, and zero ultra-processed supplements.',
+        responseSchema: LOCAL_MEAL_PLAN_SCHEMA,
+        useThinkingLow: true,
+        userId: getOptionalUserId(req),
       });
-
-      const rawText = (response.text ?? '').trim();
-      if (!rawText) {
-        return res.status(502).json({
-          error: 'The AI planner returned an empty response. Please try generating again.',
-        });
-      }
-
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        return res.status(502).json({
-          error: 'The AI planner returned malformed JSON. Please try generating again.',
-        });
-      }
 
       const plan = normalizeAiLocalMealPlan(parsed, {
         locationQuery: input.locationQuery,
@@ -582,6 +572,14 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
 
       return res.json({ plan });
     } catch (err: unknown) {
+      if (err instanceof AiOrchestratorError) {
+        return res.status(err.status).json({
+          error:
+            err.status === 503
+              ? 'Gemini API key is not configured yet. Please add GEMINI_API_KEY in the Settings > Secrets panel and try again.'
+              : err.message,
+        });
+      }
       const message = err instanceof Error ? err.message : String(err);
       const status =
         typeof err === 'object' && err !== null && 'status' in err
@@ -602,7 +600,7 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
       }
       if (status === 404 || /NOT_FOUND/i.test(message)) {
         return res.status(502).json({
-          error: `Requested AI model (${MODEL_NAME}) was not found. Please retry or check model configuration.`,
+          error: `Requested AI model (${getConfiguredGeminiModel()}) was not found. Please retry or check model configuration.`,
         });
       }
 
@@ -617,14 +615,6 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
     const validated = validateLabInsightRequest(req.body);
     if (!validated.ok) {
       return res.status(400).json({ error: validated.error });
-    }
-
-    const ai = createGeminiClient();
-    if (!ai) {
-      return res.status(503).json({
-        error:
-          'Gemini API key is not configured yet. Please add GEMINI_API_KEY in the Settings > Secrets panel and try again.',
-      });
     }
 
     const input = validated.data;
@@ -660,39 +650,28 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
     parts.push({ text: promptLines.join('\n') });
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const parsed = await orchestrator.runStructuredJson({
+        operation: 'lab',
+        schema: z.record(z.string(), z.unknown()),
         contents: { parts },
-        config: {
-          systemInstruction:
-            'You are a careful, evidence-informed nutrition educator. Output strictly valid JSON matching the schema. Keep tone calm, supportive, non-alarming, and non-diagnostic. Remind users to review results with a licensed clinician.',
-          responseMimeType: 'application/json',
-          responseSchema: LAB_INSIGHT_SCHEMA,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.LOW,
-          },
-        },
+        systemInstruction:
+          'You are a careful, evidence-informed nutrition educator. Output strictly valid JSON matching the schema. Keep tone calm, supportive, non-alarming, and non-diagnostic. Remind users to review results with a licensed clinician.',
+        responseSchema: LAB_INSIGHT_SCHEMA,
+        useThinkingLow: true,
+        userId: getOptionalUserId(req),
       });
-
-      const rawText = (response.text ?? '').trim();
-      if (!rawText) {
-        return res.status(502).json({
-          error: 'The AI lab advisor returned an empty response. Please try again.',
-        });
-      }
-
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        return res.status(502).json({
-          error: 'The AI lab advisor returned malformed JSON. Please try again.',
-        });
-      }
 
       const report = normalizeLabAiReport(parsed, input.mode);
       return res.json({ report });
     } catch (err: unknown) {
+      if (err instanceof AiOrchestratorError) {
+        return res.status(err.status).json({
+          error:
+            err.status === 503
+              ? 'Gemini API key is not configured yet. Please add GEMINI_API_KEY in the Settings > Secrets panel and try again.'
+              : err.message,
+        });
+      }
       const message = err instanceof Error ? err.message : String(err);
       const status =
         typeof err === 'object' && err !== null && 'status' in err

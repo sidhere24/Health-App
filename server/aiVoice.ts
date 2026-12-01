@@ -1,12 +1,18 @@
-import { GoogleGenAI } from '@google/genai';
 import { FOODS_BY_ID, MEALS_BY_ID } from '../src/utils/nutrition.ts';
 import { normalizeVoiceResponse, type VoiceAction } from '../src/utils/aiVoice.ts';
+import {
+  AiOrchestrator,
+  AiVoiceOutputSchema,
+  stripPiiFromPrompt,
+} from './ai/orchestrator.ts';
 import type { AiPlanInput } from './types';
 
-export async function parseVoiceCommand(text: string, input: AiPlanInput): Promise<VoiceAction> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new Error('GEMINI_API_KEY is not configured');
-
+export async function parseVoiceCommand(
+  text: string,
+  input: AiPlanInput,
+  orchestrator = new AiOrchestrator(),
+  userId?: string
+): Promise<VoiceAction> {
   const library = Object.values(MEALS_BY_ID);
   const libraryText = library
     .map((m) =>
@@ -14,7 +20,8 @@ export async function parseVoiceCommand(text: string, input: AiPlanInput): Promi
     )
     .join('\n');
 
-  const prompt = `You are a meal logger for HydraPrep, a hormonal meal planner.
+  const safeTranscript = stripPiiFromPrompt(text.trim());
+  const prompt = `You are a meal logger for HydraPrep, a wellness meal planner.
 
 The user spoke a short voice command. Parse it.
 
@@ -23,7 +30,7 @@ Context:
 - Available meals (use these IDs):
 ${libraryText}
 
-User transcript: "${text.trim()}"
+User transcript: "${safeTranscript}"
 
 Rules:
 - If the user ate something ("I ate the oat bowl", "just had chicken rice"), return {"action":"consume","mealId":"<best-matching meal id>","note":"<short summary>"}.
@@ -33,12 +40,13 @@ Rules:
 - Return ONLY a JSON object with keys "action", "mealId", "note" (note optional, short).
 `;
 
-  const ai = new GoogleGenAI({ apiKey });
-  const result = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+  const rawAction = await orchestrator.runStructuredJson({
+    operation: 'voice',
+    schema: AiVoiceOutputSchema,
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    config: { responseMimeType: 'application/json', temperature: 0.7 },
+    temperature: 0.4,
+    userId,
   });
 
-  return normalizeVoiceResponse(result.text ?? '', MEALS_BY_ID);
+  return normalizeVoiceResponse(JSON.stringify(rawAction), MEALS_BY_ID);
 }
