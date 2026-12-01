@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -89,10 +89,10 @@ interface DailyOverviewViewProps {
 
 const PORTION_OPTIONS = [0.75, 1, 1.25];
 
-const DIFFICULTY_TEXT_STYLE: Record<MealDifficulty, string> = {
-  Easy: 'text-teal-700 font-semibold',
-  Moderate: 'text-amber-700 font-semibold',
-  Pro: 'text-indigo-700 font-semibold',
+const DIFFICULTY_PILL_STYLE: Record<MealDifficulty, string> = {
+  Easy: 'bg-teal-50 text-teal-800 border-teal-200/80',
+  Moderate: 'bg-amber-50 text-amber-800 border-amber-200/80',
+  Pro: 'bg-indigo-50 text-indigo-800 border-indigo-200/80',
 };
 
 const SEX_LABELS: Record<BiologicalSex, string> = {
@@ -134,6 +134,26 @@ export function DailyOverviewView({
   const [expandedMeals, setExpandedMeals] = useState<Record<string, boolean>>({});
   const [difficultyFilter, setDifficultyFilter] = useState<MealDifficulty | 'all'>('all');
   const [showInsights, setShowInsights] = useState(true);
+  const moreMenuRef = useRef<HTMLDetailsElement | null>(null);
+
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (moreMenuRef.current?.open && !moreMenuRef.current.contains(e.target as Node)) {
+        moreMenuRef.current.open = false;
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && moreMenuRef.current?.open) {
+        moreMenuRef.current.open = false;
+      }
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
 
   const region = REGIONS[profile.locationId] ?? REGIONS.hyderabad;
@@ -337,8 +357,8 @@ export function DailyOverviewView({
             })}
           </div>
 
-          <details className="relative shrink-0">
-            <summary className="list-none [&::-webkit-details-marker]:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap">
+          <details ref={moreMenuRef} className="relative shrink-0">
+            <summary className="list-none [&::-webkit-details-marker]:hidden hp-btn-secondary px-3 min-w-[44px] cursor-pointer select-none">
               <MoreHorizontal className="w-4 h-4" />
               <span className="sr-only">More plan actions</span>
             </summary>
@@ -408,10 +428,10 @@ export function DailyOverviewView({
       {/* Immediate 1-Tap Next Meal Focus Strip (Fitts's Law Primary Action) */}
       <section
         aria-label="Next Meal Action and Weekly Progress"
-        className="flex bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex-col sm:flex-row sm:items-center justify-between gap-4"
+        className="hp-card border-teal-200/80 bg-gradient-to-br from-white via-white to-teal-50/40 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 text-xs sm:text-sm">
+        <div className="space-y-1.5 min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm">
             <span className="font-semibold text-slate-900">
               {nextSlot
                 ? `Next up: ${nextSlot.label}${nextSlotMeta ? ` · ${nextSlotMeta.timeWindow}` : ''}`
@@ -420,7 +440,7 @@ export function DailyOverviewView({
             <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono tabular-nums text-teal-700 font-medium">
+            <span className="font-mono tabular-nums text-teal-800 font-semibold">
               This week: {consistency.loggedMealsCount}/{consistency.totalMealsCount} meals (
               {consistency.adherencePct}%)
             </span>
@@ -428,37 +448,47 @@ export function DailyOverviewView({
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {consistency.headline}
           </p>
-          <p className="font-mono tabular-nums text-xs sm:text-sm text-slate-700 pt-0.5">
-            <strong className="text-slate-900">{eaten.calories}</strong>/{planned.calories} kcal
-            <span className="text-slate-300" aria-hidden="true"> · </span>
-            <strong className="text-slate-900">{eaten.proteinG}g</strong> P
-            <span className="text-slate-300" aria-hidden="true"> · </span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-mono tabular-nums text-xs sm:text-sm text-slate-700">
+            <span>
+              <strong className="text-slate-900">{eaten.calories}</strong>/{planned.calories} kcal
+            </span>
+            <span>
+              <strong className="text-slate-900">{eaten.proteinG}g</strong>/{planned.proteinG}g P
+            </span>
             <span className="text-sky-700 font-semibold">
               {hydrationGlasses}/{hydrationTarget} water
             </span>
-          </p>
+          </div>
+          <div className="max-w-md pt-1">
+            <div className="h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-teal-700 rounded-full transition-all duration-300"
+                style={{ width: `${calPct}%` }}
+              />
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
             {nudgeSlot && nudgeSlot.id !== nextSlot?.slot && (
-              <p role="status" aria-live="polite" className="text-[11px] sm:text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2 py-1 rounded-md">
+              <p role="status" aria-live="polite" className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                 It’s {timeHint} — {nudgeSlot.label} is overdue.
               </p>
             )}
             {streakDays > 1 && (
-              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-1 rounded-md">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
                 {streakDays}-day plan streak
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {consistency.loggedMealsCount > 0 && onStartNewWeek && (
             <button
               type="button"
               onClick={onStartNewWeek}
-              className="px-3.5 py-2.5 min-h-[44px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+              className="hp-btn-secondary text-xs"
             >
-              Archive & New Week
+              Archive &amp; New Week
             </button>
           )}
 
@@ -466,13 +496,13 @@ export function DailyOverviewView({
             <button
               type="button"
               onClick={() => onToggleConsumed(selectedDay, nextSlot.slot)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] w-full sm:w-auto text-xs sm:text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap"
+              className="hp-btn-primary w-full sm:w-auto text-xs sm:text-sm"
             >
               <Check className="w-4 h-4" />
               <span>Log {selectedDay} {nextSlot.label}</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-teal-800 bg-teal-50 border border-teal-200 px-3.5 py-2.5 min-h-[44px] rounded-lg whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-3.5 py-2.5 min-h-[44px] rounded-xl whitespace-nowrap">
               <Check className="w-4 h-4" />
               <span>{selectedDay} 4/4 Complete</span>
             </span>
@@ -538,7 +568,7 @@ export function DailyOverviewView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl divide-y divide-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="hp-card divide-y divide-slate-200/90 overflow-hidden">
           {visibleSlots.length === 0 ? (
             <div className="p-6 text-center space-y-3">
               <p className="text-sm font-medium text-slate-800">
@@ -588,7 +618,10 @@ export function DailyOverviewView({
                   : [];
 
               return (
-                <div key={slotMeta.id} className="p-5 sm:p-6">
+                <div
+                  key={slotMeta.id}
+                  className={`p-5 sm:p-6 transition-colors ${isConsumed ? 'bg-slate-50/70' : 'bg-white'}`}
+                >
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="flex items-start gap-3.5 min-w-0">
                       <button
@@ -596,30 +629,32 @@ export function DailyOverviewView({
                         onClick={() => onToggleConsumed(selectedDay, slotMeta.id)}
                         aria-pressed={isConsumed}
                         aria-label={`Mark ${slotMeta.label} (${meal.name}) as ${isConsumed ? 'not eaten' : 'eaten'}`}
-                        className={`mt-0.5 w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                        className={`mt-0.5 w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
                           isConsumed
-                            ? 'bg-teal-700 border-teal-700 text-white'
-                            : 'bg-white border-slate-300 text-slate-400 hover:border-teal-600 hover:text-teal-700'
+                            ? 'bg-teal-700 border-teal-700 text-white shadow-xs'
+                            : 'bg-white border-slate-300 text-slate-400 hover:border-teal-600 hover:text-teal-700 hover:bg-teal-50/50'
                         }`}
                       >
                         <Check className="w-5 h-5" />
                       </button>
 
                       <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-base text-slate-600">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base text-slate-600">
                           <span className="font-semibold text-slate-800">{slotMeta.label}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{slotMeta.timeWindow}</span>
+                          <span className="font-mono tabular-nums text-sm">{slotMeta.timeWindow}</span>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold ${DIFFICULTY_PILL_STYLE[difficulty]}`}
+                          >
+                            {difficulty}
+                          </span>
+                          <span className="font-mono tabular-nums text-sm">{meal.prepTimeMinutes} min</span>
                           <span aria-hidden="true">·</span>
-                          <span className={DIFFICULTY_TEXT_STYLE[difficulty]}>{difficulty}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{meal.prepTimeMinutes} min</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{inclusiveFocus}</span>
+                          <span className="text-sm">{inclusiveFocus}</span>
                           {conflictingAllergens.length > 0 && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-semibold text-amber-700">
+                              <span className="font-semibold text-amber-700 text-sm">
                                 Contains {conflictingAllergens.map((id) => allergenLabelsById[id] ?? id).join(', ')}
                               </span>
                             </>
@@ -699,9 +734,9 @@ export function DailyOverviewView({
                           type="button"
                           onClick={() => onOpenCookMode(selectedDay, slotMeta.id)}
                           aria-label={`Open step-by-step Cook Mode for ${slotMeta.label}`}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          className="hp-btn-soft px-3.5 text-xs"
                         >
-                          <ChefHat className="w-3.5 h-3.5" />
+                          <ChefHat className="w-4 h-4" />
                           <span>Cook</span>
                         </button>
                       )}
@@ -710,9 +745,9 @@ export function DailyOverviewView({
                         type="button"
                         onClick={() => onOpenSwapModal(selectedDay, slotMeta.id)}
                         aria-label={`Swap ${slotMeta.label} meal`}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        className="hp-btn-secondary px-3.5 text-xs"
                       >
-                        <ArrowLeftRight className="w-3.5 h-3.5" />
+                        <ArrowLeftRight className="w-4 h-4" />
                         <span>Swap</span>
                       </button>
 
@@ -721,13 +756,13 @@ export function DailyOverviewView({
                         onClick={() => toggleExpand(slotMeta.id)}
                         aria-expanded={isExpanded}
                         aria-label={`Toggle ingredients and prep for ${slotMeta.label}`}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200/70 rounded-xl transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>Prep</span>
                         {isExpanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
+                          <ChevronUp className="w-4 h-4" />
                         ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
+                          <ChevronDown className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -807,7 +842,7 @@ export function DailyOverviewView({
         aria-label="Daily Nutrition and Budget Summary"
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
       >
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="hp-card p-5 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-600 font-medium">Daily Calories</span>
             <span className="font-mono tabular-nums text-slate-600">{consumedCount}/4 meals</span>
@@ -832,7 +867,7 @@ export function DailyOverviewView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="hp-card p-5 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-600 font-medium">Protein & Carbs</span>
             <span className="font-mono tabular-nums text-teal-700 font-semibold">
@@ -866,7 +901,7 @@ export function DailyOverviewView({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="hp-card p-5 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-600 font-medium">Essential Healthy Fats</span>
             <span className={`font-semibold ${fatFloorMet ? 'text-teal-700' : 'text-amber-700'}`}>
@@ -886,7 +921,7 @@ export function DailyOverviewView({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="hp-card p-5 space-y-2.5">
           <div className="flex items-center justify-between text-xs gap-2">
             <span className="text-slate-600 font-medium truncate">
               {activeAiLocation ? `${activeAiLocation} Food Cost` : `${region.shortLabel} Food Cost`}
@@ -916,7 +951,7 @@ export function DailyOverviewView({
       {onAdjustHydration && (
         <section
           aria-label="Daily Hydration Tracker"
-          className="flex bg-white border border-slate-200/90 rounded-xl px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="hp-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
@@ -1030,7 +1065,7 @@ export function DailyOverviewView({
         {showInsights && (
           <div className="space-y-5">
             {/* Essential Minerals & Vitality Panel */}
-            <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="hp-card p-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200">
                 <div>
                   <h4 className="font-display text-sm sm:text-base font-semibold text-slate-900">

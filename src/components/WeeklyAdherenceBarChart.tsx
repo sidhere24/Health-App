@@ -79,14 +79,14 @@ export function WeeklyAdherenceBarChart({
   return (
     <section
       aria-label="Weekly Adherence History"
-      className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+      className="hp-card p-5 space-y-4"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-3 border-b border-slate-200">
         <div>
-          <h3 className="font-display text-sm font-semibold text-slate-900">
+          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900">
             Weekly Adherence History
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500">
             Archived weekly meal-prep adherence (%) against the 5-of-7 day consistency baseline (
             <span className="font-mono tabular-nums">{ADHERENCE_TARGET_PCT}%</span>).
           </p>

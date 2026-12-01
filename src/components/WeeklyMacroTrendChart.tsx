@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useTheme } from '../hooks/useTheme';
 import type {
   ConsumedState,
   DayMealSelection,
@@ -25,6 +24,8 @@ import {
   MEALS_BY_ID,
   type WeeklyMacroTrendPoint,
 } from '../utils/nutrition';
+
+import { SegmentedControl } from './ui/SegmentedControl';
 
 interface WeeklyMacroTrendChartProps {
   weekPlan: Record<DayOfWeek, DayMealSelection>;
@@ -101,12 +102,11 @@ export function WeeklyMacroTrendChart({
 }: WeeklyMacroTrendChartProps) {
   const [sourceMode, setSourceMode] = useState<TrendSourceMode>('planned');
   const [unitMode, setUnitMode] = useState<TrendUnitMode>('percent');
-  const { resolved: isDark } = useTheme();
-  const gridColor = isDark ? '#334155' : '#E2E8F0';
-  const xTickFill = isDark ? '#94A3B8' : '#475569';
-  const xAxisStroke = isDark ? '#334155' : '#CBD5E1';
-  const refXStroke = isDark ? '#475569' : '#94A3B8';
-  const refXLabelFill = isDark ? '#64748B' : '#475569';
+  const gridColor = '#E2E8F0';
+  const xTickFill = '#475569';
+  const xAxisStroke = '#CBD5E1';
+  const refXStroke = '#94A3B8';
+  const refXLabelFill = '#475569';
 
   const data = useMemo(
     () =>
@@ -132,14 +132,14 @@ export function WeeklyMacroTrendChart({
   return (
     <section
       aria-label="Weekly Macro Intake Trend"
-      className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+      className="hp-card p-5 space-y-4"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <h3 className="font-display text-sm font-semibold text-slate-900">
+          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900">
             Weekly Macro Intake vs. Hormonal Targets
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500">
             Tracks Mon–Sun protein, steroidogenic fats, and complex carbs against your{' '}
             <span className="font-mono tabular-nums">
               {targets.proteinG}g P · {targets.fatG}g F · {targets.carbsG}g C
@@ -149,67 +149,26 @@ export function WeeklyMacroTrendChart({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label="Macro trend data source"
-            className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg"
-          >
-            <button
-              type="button"
-              onClick={() => setSourceMode('planned')}
-              aria-pressed={sourceMode === 'planned'}
-              className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                sourceMode === 'planned'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Planned Week
-            </button>
-            <button
-              type="button"
-              onClick={() => setSourceMode('consumed')}
-              aria-pressed={sourceMode === 'consumed'}
-              className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                sourceMode === 'consumed'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Logged Eaten
-            </button>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Macro trend chart units"
-            className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg"
-          >
-            <button
-              type="button"
-              onClick={() => setUnitMode('percent')}
-              aria-pressed={unitMode === 'percent'}
-              className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                unitMode === 'percent'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              % of Target
-            </button>
-            <button
-              type="button"
-              onClick={() => setUnitMode('grams')}
-              aria-pressed={unitMode === 'grams'}
-              className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                unitMode === 'grams'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Grams (g)
-            </button>
-          </div>
+          <SegmentedControl
+            label="Macro trend data source"
+            value={sourceMode}
+            onChange={setSourceMode}
+            size="sm"
+            options={[
+              { value: 'planned', label: 'Planned Week' },
+              { value: 'consumed', label: 'Logged Eaten' },
+            ]}
+          />
+          <SegmentedControl
+            label="Macro trend chart units"
+            value={unitMode}
+            onChange={setUnitMode}
+            size="sm"
+            options={[
+              { value: 'percent', label: '% of Target' },
+              { value: 'grams', label: 'Grams (g)' },
+            ]}
+          />
         </div>
       </div>
 

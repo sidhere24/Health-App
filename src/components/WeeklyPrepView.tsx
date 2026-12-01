@@ -203,7 +203,8 @@ export function WeeklyPrepView({
           }`}
         >
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span className="truncate">AI Local Plan</span>
+          <span className="sm:hidden">AI Plan</span>
+          <span className="hidden sm:inline truncate">AI Local Plan</span>
         </button>
       </div>
 
@@ -305,7 +306,7 @@ export function WeeklyPrepView({
                 <div
                   role="group"
                   aria-label="Filter weekly meal matrix by difficulty"
-                  className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg"
+                  className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-xl"
                 >
                   {(['all', ...MEAL_DIFFICULTIES] as const).map((level) => {
                     const isSelected = difficultyFilter === level;
@@ -315,7 +316,7 @@ export function WeeklyPrepView({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setDifficultyFilter(level)}
-                        className={`px-2.5 py-1.5 min-h-[34px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`px-3 py-1.5 min-h-[44px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                           isSelected
                             ? 'bg-white text-slate-900 shadow-xs border border-slate-200/70'
                             : 'text-slate-600 hover:text-slate-900'
@@ -340,7 +341,7 @@ export function WeeklyPrepView({
                     <button
                       type="button"
                       onClick={() => onAdaptWeekDifficulty(difficultyFilter)}
-                      className="px-3.5 py-2 min-h-[38px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                      className="hp-btn-primary text-xs"
                     >
                       {difficultyFilter === 'Easy'
                         ? 'Adapt Week to Easy'

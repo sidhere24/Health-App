@@ -1073,25 +1073,14 @@ export default function App() {
   })();
 
   return (
-    <div id="top" className="min-h-screen flex bg-[#f6f8f7] text-slate-900">
-      {!localStorageWarningDismissed && hasStoredData && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4 mx-4 sm:mx-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-          <div className="text-sm sm:text-base text-amber-800">
-            <strong className="font-semibold">Your data stays on this device.</strong>{' '}
-            HydraPrep saves meals, logs, and grocery lists in your browser — not on a server. If you clear
-            browser data or switch devices, your progress will be lost. Use "Export Prep CSV" to back up your
-            grocery list.
-          </div>
-          <button
-            type="button"
-            onClick={() => setLocalStorageWarningDismissed(true)}
-            className="text-xs sm:text-sm text-amber-700 hover:underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+    <div id="top" className="min-h-screen flex bg-[#f7f9f8] text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-teal-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <SidebarNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -1114,7 +1103,32 @@ export default function App() {
           onExportGroceryCsv={handleExportGroceryCsv}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-24 lg:py-6 max-w-[1240px] w-full mx-auto">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:py-6 max-w-[1280px] w-full mx-auto space-y-5 focus:outline-none"
+        >
+          {!localStorageWarningDismissed && hasStoredData && (
+            <div
+              role="note"
+              className="bg-amber-50/90 border border-amber-200 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hp-animate-fade"
+            >
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+                <p className="text-xs sm:text-sm text-amber-900 leading-snug">
+                  <strong className="font-semibold">Your data stays on this device.</strong>{' '}
+                  HydraPrep saves meals, logs, and grocery lists in your browser. Use &ldquo;Export Prep CSV&rdquo; to back up your grocery list.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLocalStorageWarningDismissed(true)}
+                className="self-end sm:self-center px-3 py-1.5 min-h-[44px] text-xs font-semibold text-amber-800 hover:bg-amber-100 rounded-xl transition-colors whitespace-nowrap shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {activeTab === 'overview' && (
             <DailyOverviewView
               profile={state.profile}
@@ -1352,15 +1366,15 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 flex items-center justify-between gap-3 px-4 py-3 bg-slate-900 text-white rounded-xl shadow-lg border border-slate-700/80 max-w-md"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 flex items-center justify-between gap-3 px-4 py-3 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700/80 max-w-md hp-animate-sheet"
         >
           <span className="text-xs sm:text-sm font-medium leading-snug">{toast.message}</span>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {toast.undo && (
               <button
                 type="button"
                 onClick={toast.undo}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-teal-300 hover:text-teal-200 hover:bg-slate-800 rounded-md transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-xs font-semibold text-teal-300 hover:text-teal-200 hover:bg-slate-800 rounded-xl transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Undo</span>
@@ -1370,7 +1384,7 @@ export default function App() {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Dismiss notification"
-              className="p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
+              className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

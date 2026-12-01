@@ -199,23 +199,28 @@ export function LabInsightsView({
   return (
     <div className="space-y-5">
       {aiServerUnavailable && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-          <div className="text-sm sm:text-base text-amber-800">
-            <strong className="font-semibold">AI features unavailable:</strong>
-            Gemini AI is not configured on this server (missing GEMINI_API_KEY). Upload and manual entry still work — AI analysis will be available once the server key is set.
+        <div
+          role="note"
+          className="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+            <div className="text-xs sm:text-sm text-amber-900 leading-snug">
+              <strong className="font-semibold">AI features unavailable:</strong>{' '}
+              Gemini AI is not configured on this server (missing GEMINI_API_KEY). Upload and manual entry still work — AI analysis will be available once the server key is set.
+            </div>
           </div>
           <button
             type="button"
             onClick={() => setAiServerUnavailable(false)}
-            className="text-xs sm:text-sm text-amber-700 hover:underline"
+            className="self-end sm:self-center px-3 py-1.5 min-h-[44px] text-xs font-semibold text-amber-800 hover:bg-amber-100 rounded-xl transition-colors whitespace-nowrap shrink-0"
           >
             Dismiss
           </button>
         </div>
       )}
       {/* Header + 3-Screen Non-Scrolling Switcher */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4">
+      <div className="hp-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <p className="text-xs text-slate-500">
@@ -236,9 +241,13 @@ export function LabInsightsView({
           className="grid grid-cols-3 p-1 bg-slate-100 border border-slate-200/80 rounded-xl gap-1"
         >
           {[
-            { id: 'upload' as const, label: '1. Upload Results' },
-            { id: 'tests' as const, label: `2. Suggested Tests (${displayedTests.length})` },
-            { id: 'insights' as const, label: '3. AI Food Plan' },
+            { id: 'upload' as const, label: '1. Upload Results', mobileLabel: '1. Upload' },
+            {
+              id: 'tests' as const,
+              label: `2. Suggested Tests (${displayedTests.length})`,
+              mobileLabel: `2. Tests (${displayedTests.length})`,
+            },
+            { id: 'insights' as const, label: '3. AI Food Plan', mobileLabel: '3. AI Plan' },
           ].map((tab) => {
             const active = subScreen === tab.id;
             return (
@@ -248,13 +257,14 @@ export function LabInsightsView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSubScreen(tab.id)}
-                className={`py-2 px-2 min-h-[42px] text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+                className={`py-2 px-2 min-h-[44px] text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}

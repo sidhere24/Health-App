@@ -191,7 +191,7 @@ export function GroceryListView({
           {onChangeHouseholdServings && (
             <div
               aria-label="Household servings multiplier"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[40px] bg-white border border-slate-200 rounded-lg"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 min-h-[44px] bg-white border border-slate-200 rounded-xl"
             >
               <Users className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="text-xs font-medium text-slate-600 whitespace-nowrap">Household:</span>
@@ -200,9 +200,9 @@ export function GroceryListView({
                 aria-label="Decrease grocery servings"
                 disabled={servings <= 1}
                 onClick={() => onChangeHouseholdServings(Math.max(1, servings - 1))}
-                className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <Minus className="w-4 h-4" />
               </button>
               <span className="min-w-[1.25rem] text-center text-xs font-mono tabular-nums font-semibold text-slate-900">
                 {servings}
@@ -212,9 +212,9 @@ export function GroceryListView({
                 aria-label="Increase grocery servings"
                 disabled={servings >= 6}
                 onClick={() => onChangeHouseholdServings(Math.min(6, servings + 1))}
-                className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -222,36 +222,36 @@ export function GroceryListView({
           <button
             type="button"
             onClick={handleCopyList}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-primary px-3.5 text-xs"
           >
-            {copiedJustNow ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedJustNow ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copiedJustNow ? 'Copied List' : 'Copy List'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleShareList}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-soft px-3.5 text-xs"
           >
-            <Share2 className="w-3.5 h-3.5" />
+            <Share2 className="w-4 h-4" />
             <span>Share</span>
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-secondary px-3 text-xs"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-4 h-4" />
             <span>Print Sheet</span>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenAffiliateModal()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-secondary px-3 text-xs"
           >
-            <Link2 className="w-3.5 h-3.5 text-teal-700" />
+            <Link2 className="w-4 h-4 text-teal-700" />
             <span>Preferred Store</span>
           </button>
 
@@ -259,7 +259,7 @@ export function GroceryListView({
             type="button"
             onClick={onClearPantryChecked}
             disabled={checkedCount === 0}
-            className="px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-secondary px-3 text-xs"
           >
             Clear Checked ({checkedCount})
           </button>
@@ -305,40 +305,40 @@ export function GroceryListView({
         aria-label="Weekly Budget Summary"
         className={`${mobileSection === 'summary' ? 'grid' : 'hidden lg:grid'} grid-cols-2 lg:grid-cols-4 gap-4`}
       >
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="hp-card p-4">
           <span className="text-xs text-slate-500">Weekly Market Total</span>
           <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">
             {formatCurrency(summary.totalWeeklyCostInr, locationId)}
           </p>
-          <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-1">
+          <p className="text-xs font-mono tabular-nums text-slate-500 mt-1">
             Remaining to buy: {formatCurrency(remainingCost, locationId)}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="hp-card p-4">
           <span className="text-xs text-slate-500">Daily Average Spend</span>
           <p className="font-mono tabular-nums text-2xl font-semibold text-teal-700 mt-1">
             {formatCurrency(summary.dailyAverageCostInr, locationId)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Whole foods, zero supplements</p>
+          <p className="text-xs text-slate-500 mt-1">Whole foods, zero supplements</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="hp-card p-4">
           <span className="text-xs text-slate-500">Weekly Protein Yield</span>
           <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">
             {summary.weeklyProteinG} g
           </p>
-          <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-1">
+          <p className="text-xs font-mono tabular-nums text-slate-500 mt-1">
             ~{Math.round(summary.weeklyProteinG / 7)} g/day average
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="hp-card p-4">
           <span className="text-xs text-slate-500">Cost per 100g Protein</span>
           <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">
             {formatCurrency(summary.costPer100gProteinInr, locationId)}
           </p>
-          <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-1">
+          <p className="text-xs font-mono tabular-nums text-slate-500 mt-1">
             {checkedCount}/{summary.items.length} ingredients stocked
           </p>
         </div>
