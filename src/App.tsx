@@ -404,8 +404,11 @@ export default function App() {
                 <SubscriptionView
                   locationId={hp.state.profile.locationId}
                   authUser={authSync.auth.user}
+                  accessToken={authSync.auth.accessToken}
                   subscription={authSync.subscription}
                   onSelectPreviewTier={authSync.handleSelectPreviewTier}
+                  onCancelSubscription={authSync.handleCancelSubscription}
+                  onRestorePurchases={authSync.handleRestorePurchases}
                   onOpenAuthModal={() => authSync.setAuthModalOpen(true)}
                 />
               )}

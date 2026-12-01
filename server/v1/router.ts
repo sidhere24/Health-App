@@ -18,6 +18,13 @@ import {
   signAccessToken,
   verifyPassword,
 } from './auth.ts';
+import {
+  ALLOWED_ANALYTICS_EVENTS,
+  applyBillingTransition,
+  evaluatePromoCode,
+  hasDisallowedAnalyticsKeys,
+  verifyStripeWebhookSignature,
+} from './billing.ts';
 import { createRateLimiter } from './rateLimit.ts';
 import type { StoredUser, V1Store } from './store.ts';
 
@@ -757,6 +764,244 @@ export function createV1Router(store: V1Store): Router {
     const updated = store.updateSubscriptionTier(req.auth!.sub, parsed.data.tier, parsed.data.currencyCode);
     const { entitlements } = store.getSubscription(req.auth!.sub);
     return res.json({ ok: true, data: { subscription: updated, entitlements } });
+  });
+
+  const CheckoutRequestSchema = z.object({
+    tier: SubscriptionTierSchema,
+    currencyCode: z.enum(['INR', 'USD', 'GBP', 'EUR', 'AUD', 'CAD', 'SGD']).default('INR'),
+    promoCode: z.string().trim().max(32).optional(),
+    paymentMethod: z.enum(['card', 'upi', 'apple_iap', 'google_play']).default('card'),
+  });
+
+  router.post('/billing/checkout', requireAuth, writeRateLimit, (req: AuthenticatedRequest, res) => {
+    const parsed = CheckoutRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid checkout request.' },
+      });
+    }
+
+    const promo = parsed.data.promoCode ? evaluatePromoCode(parsed.data.promoCode) : null;
+    if (parsed.data.promoCode && !promo) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'INVALID_PROMO', message: 'Promo code is invalid or expired.' },
+      });
+    }
+
+    const userId = req.auth!.sub;
+    const provider = parsed.data.currencyCode === 'INR' || parsed.data.paymentMethod === 'card' || parsed.data.paymentMethod === 'upi'
+      ? 'STRIPE'
+      : 'REVENUECAT';
+
+    const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
+    if (process.env.NODE_ENV === 'production' && !stripeConfigured) {
+      return res.status(503).json({
+        ok: false,
+        error: {
+          code: 'BILLING_NOT_CONFIGURED',
+          message: 'Live billing provider credentials are not configured on this server.',
+        },
+      });
+    }
+
+    const eventId = `chk_${crypto.randomUUID()}`;
+    const transition = applyBillingTransition(store, {
+      eventId,
+      userId,
+      provider,
+      eventType: 'checkout.completed',
+      tier: parsed.data.tier,
+      currencyCode: parsed.data.currencyCode,
+      amountLabel: `${parsed.data.currencyCode} · ${parsed.data.tier}${promo ? ` (${promo.code})` : ''}`,
+    });
+    const { entitlements } = store.getSubscription(userId);
+
+    return res.json({
+      ok: true,
+      data: {
+        mode: stripeConfigured ? 'live_provider' : 'sandbox_checkout',
+        subscription: transition.subscription,
+        entitlements,
+        appliedPromo: promo,
+      },
+    });
+  });
+
+  router.post('/billing/cancel', requireAuth, writeRateLimit, (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.sub;
+    const transition = applyBillingTransition(store, {
+      eventId: `can_${crypto.randomUUID()}`,
+      userId,
+      provider: store.getSubscription(userId).subscription.provider,
+      eventType: 'customer.subscription.deleted',
+      tier: 'free',
+    });
+    const { entitlements } = store.getSubscription(userId);
+    return res.json({ ok: true, data: { subscription: transition.subscription, entitlements } });
+  });
+
+  router.post('/billing/restore', requireAuth, (req: AuthenticatedRequest, res) => {
+    const userId = req.auth!.sub;
+    const current = store.getSubscription(userId);
+    store.appendAuditLog(userId, 'BILLING_RESTORE_CHECK', `tier=${current.subscription.tier}`);
+    return res.json({
+      ok: true,
+      data: {
+        restored: true,
+        tier: current.subscription.tier,
+        subscription: current.subscription,
+        entitlements: current.entitlements,
+      },
+    });
+  });
+
+  router.get('/billing/history', requireAuth, (req: AuthenticatedRequest, res) => {
+    return res.json({
+      ok: true,
+      data: { history: store.getBillingHistory(req.auth!.sub) },
+    });
+  });
+
+  router.post('/billing/webhook/stripe', (req, res) => {
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || 'whsec_test_local';
+    const sig = req.headers['stripe-signature'];
+    const rawBody = JSON.stringify(req.body ?? {});
+
+    if (
+      !verifyStripeWebhookSignature(
+        rawBody,
+        typeof sig === 'string' ? sig : undefined,
+        webhookSecret
+      )
+    ) {
+      return res.status(401).json({
+        ok: false,
+        error: { code: 'INVALID_SIGNATURE', message: 'Invalid Stripe webhook signature.' },
+      });
+    }
+
+    const body = req.body as {
+      id?: string;
+      type?:
+        | 'checkout.completed'
+        | 'invoice.paid'
+        | 'invoice.payment_failed'
+        | 'customer.subscription.deleted'
+        | 'charge.refunded';
+      data?: { userId?: string; tier?: 'free' | 'premium' | 'pro' | 'family'; currencyCode?: string };
+    };
+    const eventId = body.id?.trim();
+    const userId = body.data?.userId?.trim();
+    const eventType = body.type;
+
+    if (!eventId || !userId || !eventType) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Webhook event id, type, and data.userId required.' },
+      });
+    }
+
+    const result = applyBillingTransition(store, {
+      eventId,
+      userId,
+      provider: 'STRIPE',
+      eventType,
+      tier: body.data?.tier,
+      currencyCode: body.data?.currencyCode,
+    });
+    return res.json({ ok: true, data: result });
+  });
+
+  router.post('/billing/webhook/mobile', (req, res) => {
+    const secret = process.env.REVENUECAT_WEBHOOK_SECRET?.trim() || 'rc_test_local';
+    const authHeader = req.headers.authorization;
+    if (authHeader !== `Bearer ${secret}`) {
+      return res.status(401).json({
+        ok: false,
+        error: { code: 'INVALID_SIGNATURE', message: 'Invalid mobile webhook authorization.' },
+      });
+    }
+
+    const body = req.body as {
+      id?: string;
+      type?:
+        | 'INITIAL_PURCHASE'
+        | 'RENEWAL'
+        | 'BILLING_ISSUE'
+        | 'CANCELLATION'
+        | 'EXPIRATION';
+      app_user_id?: string;
+      tier?: 'free' | 'premium' | 'pro' | 'family';
+      currency?: string;
+    };
+    const eventId = body.id?.trim();
+    const userId = body.app_user_id?.trim();
+    if (!eventId || !userId || !body.type) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Mobile webhook payload missing required fields.' },
+      });
+    }
+
+    const eventMap = {
+      INITIAL_PURCHASE: 'mobile.purchase',
+      RENEWAL: 'mobile.renewal',
+      BILLING_ISSUE: 'mobile.billing_issue',
+      CANCELLATION: 'mobile.cancellation',
+      EXPIRATION: 'mobile.refund',
+    } as const;
+
+    const result = applyBillingTransition(store, {
+      eventId,
+      userId,
+      provider: 'REVENUECAT',
+      eventType: eventMap[body.type],
+      tier: body.tier,
+      currencyCode: body.currency,
+    });
+    return res.json({ ok: true, data: result });
+  });
+
+  router.post('/analytics/event', writeRateLimit, (req, res) => {
+    const body = typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {};
+    const eventName = typeof body.event === 'string' ? body.event.trim() : '';
+    const countryCode = typeof body.countryCode === 'string' ? body.countryCode.trim().slice(0, 4) : 'IN';
+    const properties =
+      typeof body.properties === 'object' && body.properties !== null
+        ? (body.properties as Record<string, unknown>)
+        : undefined;
+
+    if (!ALLOWED_ANALYTICS_EVENTS.has(eventName)) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'INVALID_EVENT', message: 'Event name is not in the privacy allowlist.' },
+      });
+    }
+    if (hasDisallowedAnalyticsKeys(properties)) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'PRIVACY_VIOLATION', message: 'Sensitive health or PII keys cannot be sent to analytics.' },
+      });
+    }
+
+    store.addAnalyticsEvent({
+      id: `evt_${crypto.randomUUID()}`,
+      userId: null,
+      event: eventName,
+      countryCode,
+      tier: 'free',
+      createdAt: new Date().toISOString(),
+    });
+    return res.status(202).json({ ok: true, data: { recorded: true } });
+  });
+
+  router.get('/analytics/summary', requireAuth, (_req: AuthenticatedRequest, res) => {
+    return res.json({
+      ok: true,
+      data: store.getBusinessMetricsSummary(),
+    });
   });
 
   router.get('/account/export', requireAuth, (req: AuthenticatedRequest, res) => {

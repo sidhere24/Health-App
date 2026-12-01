@@ -106,14 +106,41 @@ export function useAuthSync(onNotify: (message: string) => void) {
   }, [auth.accessToken]);
 
   const handleSelectPreviewTier = useCallback(
-    async (tier: SubscriptionTier, currencyCode: string) => {
+    async (tier: SubscriptionTier, currencyCode: string, promoCode?: string) => {
       if (!auth.accessToken) return;
-      const res = await v1Api.previewPlan(auth.accessToken, tier, currencyCode);
-      setSubscription(res.subscription);
-      onNotify(`Switched preview entitlement tier to ${tier.toUpperCase()}.`);
+      try {
+        const res = await v1Api.checkoutSubscription(auth.accessToken, {
+          tier,
+          currencyCode,
+          promoCode: promoCode?.trim() || undefined,
+          paymentMethod: currencyCode === 'INR' ? 'upi' : 'card',
+        });
+        setSubscription(res.subscription);
+        onNotify(
+          res.appliedPromo
+            ? `Activated ${tier.toUpperCase()} (${res.appliedPromo.code}: ${res.appliedPromo.description})`
+            : `Activated ${tier.toUpperCase()} plan cleanly.`
+        );
+      } catch (err) {
+        onNotify(err instanceof Error ? err.message : 'Checkout update failed.');
+      }
     },
     [auth.accessToken, onNotify]
   );
+
+  const handleCancelSubscription = useCallback(async () => {
+    if (!auth.accessToken) return;
+    const res = await v1Api.cancelSubscription(auth.accessToken);
+    setSubscription(res.subscription);
+    onNotify('Subscription canceled — reverted to Free plan cleanly.');
+  }, [auth.accessToken, onNotify]);
+
+  const handleRestorePurchases = useCallback(async () => {
+    if (!auth.accessToken) return;
+    const res = await v1Api.restorePurchases(auth.accessToken);
+    setSubscription(res.subscription);
+    onNotify(`Purchases restored cleanly (Plan: ${res.tier.toUpperCase()}).`);
+  }, [auth.accessToken, onNotify]);
 
   const handleExportCloudArchive = useCallback(async () => {
     if (!auth.accessToken) return;
@@ -159,6 +186,8 @@ export function useAuthSync(onNotify: (message: string) => void) {
     handleMarkNotificationRead,
     handleMarkAllNotificationsRead,
     handleSelectPreviewTier,
+    handleCancelSubscription,
+    handleRestorePurchases,
     handleExportCloudArchive,
     handleDeleteCloudAccount,
   };

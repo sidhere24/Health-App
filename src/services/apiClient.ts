@@ -267,6 +267,63 @@ export const v1Api = {
     );
   },
 
+  checkoutSubscription(
+    token: string,
+    payload: {
+      tier: 'free' | 'premium' | 'pro' | 'family';
+      currencyCode: string;
+      promoCode?: string;
+      paymentMethod?: 'card' | 'upi';
+    }
+  ) {
+    return apiRequest<{
+      mode: string;
+      subscription: ServerSubscription;
+      entitlements: ServerEntitlements;
+      appliedPromo: { code: string; description: string } | null;
+    }>('/api/v1/billing/checkout', { method: 'POST', body: JSON.stringify(payload) }, token);
+  },
+
+  cancelSubscription(token: string) {
+    return apiRequest<{ subscription: ServerSubscription }>('/api/v1/billing/cancel', { method: 'POST' }, token);
+  },
+
+  restorePurchases(token: string) {
+    return apiRequest<{ restored: boolean; tier: string; subscription: ServerSubscription }>(
+      '/api/v1/billing/restore',
+      { method: 'POST' },
+      token
+    );
+  },
+
+  getBillingHistory(token: string) {
+    return apiRequest<{
+      history: Array<{
+        id: string;
+        provider: string;
+        eventType: string;
+        tier: string;
+        amountLabel: string;
+        status: string;
+        createdAt: string;
+      }>;
+    }>('/api/v1/billing/history', {}, token);
+  },
+
+  getBusinessMetricsSummary(token: string) {
+    return apiRequest<{
+      totalUsers: number;
+      paidSubscribers: number;
+      conversionPct: number;
+      mrrUsd: number;
+      totalFoodLogs: number;
+      totalAiCalls: number;
+      estimatedAiCostUsd: number;
+      avgAiCostPerUserUsd: number;
+      funnelEventsCount: number;
+    }>('/api/v1/analytics/summary', {}, token);
+  },
+
   exportAccount(token: string) {
     return apiRequest<Record<string, unknown>>('/api/v1/account/export', {}, token);
   },

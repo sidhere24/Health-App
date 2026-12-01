@@ -114,7 +114,27 @@ export interface UserWorkspaceSnapshot {
   textSize: 'standard' | 'large';
 }
 
-interface DatabaseSnapshot {
+export interface StoredBillingRecord {
+  id: string;
+  userId: string;
+  provider: StoredSubscription['provider'];
+  eventType: string;
+  tier: SubscriptionTier;
+  amountLabel: string;
+  status: 'paid' | 'trialing' | 'past_due' | 'refunded' | 'canceled';
+  createdAt: string;
+}
+
+export interface StoredAnalyticsEvent {
+  id: string;
+  userId: string | null;
+  event: string;
+  countryCode: string;
+  tier: SubscriptionTier;
+  createdAt: string;
+}
+
+export interface DatabaseSnapshot {
   users: Record<string, StoredUser>;
   usersByEmail: Record<string, string>;
   sessions: Record<string, StoredSession>;
@@ -124,6 +144,9 @@ interface DatabaseSnapshot {
   consents: Record<string, StoredConsentRecord[]>;
   notifications: Record<string, StoredNotification[]>;
   subscriptions: Record<string, StoredSubscription>;
+  billingHistory: Record<string, StoredBillingRecord[]>;
+  processedWebhookEvents: string[];
+  analyticsEvents: StoredAnalyticsEvent[];
   auditLogs: StoredAuditLog[];
 }
 
@@ -145,6 +168,9 @@ function emptyDb(): DatabaseSnapshot {
     consents: {},
     notifications: {},
     subscriptions: {},
+    billingHistory: {},
+    processedWebhookEvents: [],
+    analyticsEvents: [],
     auditLogs: [],
   };
 }
@@ -468,6 +494,88 @@ export class V1Store {
     return clone(next);
   }
 
+  updateSubscriptionState(
+    userId: string,
+    patch: Partial<Omit<StoredSubscription, 'userId'>>
+  ): StoredSubscription {
+    const current = this.getSubscription(userId).subscription;
+    const next: StoredSubscription = {
+      ...current,
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    };
+    this.db.subscriptions[userId] = next;
+    this.persist();
+    return clone(next);
+  }
+
+  hasProcessedWebhook(eventId: string): boolean {
+    return this.db.processedWebhookEvents.includes(eventId);
+  }
+
+  markWebhookProcessed(eventId: string): void {
+    if (!this.db.processedWebhookEvents.includes(eventId)) {
+      this.db.processedWebhookEvents.push(eventId);
+      if (this.db.processedWebhookEvents.length > 2000) {
+        this.db.processedWebhookEvents = this.db.processedWebhookEvents.slice(-2000);
+      }
+      this.persist();
+    }
+  }
+
+  addBillingRecord(record: StoredBillingRecord): void {
+    const list = this.db.billingHistory[record.userId] ?? [];
+    list.unshift(clone(record));
+    this.db.billingHistory[record.userId] = list.slice(0, 100);
+    this.persist();
+  }
+
+  getBillingHistory(userId: string): StoredBillingRecord[] {
+    return clone(this.db.billingHistory[userId] ?? []);
+  }
+
+  addAnalyticsEvent(event: StoredAnalyticsEvent): void {
+    this.db.analyticsEvents.push(clone(event));
+    if (this.db.analyticsEvents.length > 5000) {
+      this.db.analyticsEvents = this.db.analyticsEvents.slice(-5000);
+    }
+    this.persist();
+  }
+
+  getBusinessMetricsSummary() {
+    const users = Object.values(this.db.users);
+    const subs = Object.values(this.db.subscriptions);
+    const paidSubs = subs.filter((s) => s.tier !== 'free' && s.status !== 'CANCELED');
+    const totalAiCalls = subs.reduce(
+      (sum, s) => sum + s.aiPlansUsed + s.aiVoiceUsed + s.aiLabUsed,
+      0
+    );
+    const totalLogs = Object.values(this.db.foodLogs).reduce((sum, l) => sum + l.length, 0);
+    const tierMonthlyUsd: Record<SubscriptionTier, number> = {
+      free: 0,
+      premium: 9.99,
+      pro: 19.99,
+      family: 29.99,
+    };
+    const mrrUsd = Math.round(
+      paidSubs.reduce((sum, s) => sum + tierMonthlyUsd[s.tier], 0) * 100
+    ) / 100;
+    const estAiCostUsd = Math.round(totalAiCalls * 0.008 * 1000) / 1000;
+
+    return {
+      totalUsers: users.length,
+      paidSubscribers: paidSubs.length,
+      conversionPct: users.length > 0 ? Math.round((paidSubs.length / users.length) * 1000) / 10 : 0,
+      mrrUsd,
+      totalFoodLogs: totalLogs,
+      totalAiCalls,
+      estimatedAiCostUsd: estAiCostUsd,
+      avgAiCostPerUserUsd:
+        users.length > 0 ? Math.round((estAiCostUsd / users.length) * 1000) / 1000 : 0,
+      funnelEventsCount: this.db.analyticsEvents.length,
+    };
+  }
+
   appendAuditLog(userId: string | null, action: string, detail: string): void {
     this.db.auditLogs.push({
       id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -508,6 +616,7 @@ export class V1Store {
     delete this.db.consents[userId];
     delete this.db.notifications[userId];
     delete this.db.subscriptions[userId];
+    delete this.db.billingHistory[userId];
     for (const [sid, session] of Object.entries(this.db.sessions)) {
       if (session.userId === userId) {
         delete this.db.sessions[sid];
