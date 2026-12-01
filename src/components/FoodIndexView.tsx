@@ -135,10 +135,10 @@ export function FoodIndexView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <p className="text-xs sm:text-sm text-slate-600">
+          <p className="text-xs font-medium text-slate-500">
             {foods.length} Verified Whole Foods · {region.shortLabel} Pricing & Sourcing
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 mt-0.5 text-balance">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 mt-0.5 text-balance">
             {region.shortLabel} Whole-Food & Nutrition Index
           </h2>
         </div>
@@ -147,25 +147,25 @@ export function FoodIndexView({
           <button
             type="button"
             onClick={() => onOpenAffiliateModal()}
-            className="hp-btn-secondary px-3.5 text-xs"
+            className="hp-btn-secondary px-3.5 text-xs lg:min-h-[36px]"
           >
-            <Link2 className="w-4 h-4 text-teal-700" />
+            <Link2 className="w-3.5 h-3.5 text-[#0d6e66]" />
             <span>Preferred Store</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenAddFoodModal}
-            className="hp-btn-primary px-3.5 text-xs"
+            className="hp-btn-primary px-3.5 text-xs lg:min-h-[36px]"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Local Food</span>
           </button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="hp-card p-4 sm:p-5 space-y-3.5">
+      <div className="hp-card p-5 space-y-3.5">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -196,7 +196,7 @@ export function FoodIndexView({
         <div
           role="group"
           aria-label="Filter by nutrition benefit"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5"
         >
           {PATHWAYS.map((p) => {
             const active = pathway === p;
@@ -206,10 +206,10 @@ export function FoodIndexView({
                 type="button"
                 onClick={() => setPathway(p)}
                 aria-pressed={active}
-                className={`px-3.5 py-2 min-h-[44px] text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 min-h-[40px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-[#0d6e66] text-white border-[#0d6e66]'
+                    : 'bg-white text-slate-600 border-slate-900/[0.09] hover:text-slate-950 hover:bg-slate-50'
                 }`}
               >
                 {p === 'all' ? 'All Benefits' : getInclusivePathwayLabel(p, sex)}
@@ -220,10 +220,7 @@ export function FoodIndexView({
       </div>
 
       {/* Spoonacular Recipe Search (Free Tier) */}
-      <form
-        className="hp-card p-4 sm:p-5 space-y-3"
-        onSubmit={handleSqSearch}
-      >
+      <form className="hp-card p-5 space-y-3" onSubmit={handleSqSearch}>
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -233,23 +230,24 @@ export function FoodIndexView({
               onChange={(e) => setSqQuery(e.target.value)}
               placeholder="Search Spoonacular recipes (e.g. 'egg bowl', 'grilled salmon', 'chickpea salad')..."
               aria-label="Search Spoonacular recipes"
-              className="w-full pl-9 pr-3 py-2 min-h-[44px] text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+              className="hp-input pl-9 text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={sqLoading}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-secondary px-4 text-xs shrink-0"
           >
-            <UtensilsCrossed className="w-3.5 h-3.5" />
+            <UtensilsCrossed className="w-3.5 h-3.5 text-[#0d6e66]" />
             <span>{sqLoading ? 'Searching…' : 'Search Recipes'}</span>
           </button>
         </div>
         <p className="text-xs text-slate-500">
-          Spoonacular database search (proxied by the server). Import matching recipes directly into your plan or open them on Spoonacular.
+          Spoonacular database search (proxied by the server). Import matching recipes directly into
+          your plan or open them on Spoonacular.
         </p>
         {addNote && (
-          <p role="status" aria-live="polite" className="text-xs font-medium text-teal-700">
+          <p role="status" aria-live="polite" className="text-xs font-medium text-[#0d6e66]">
             {addNote}
           </p>
         )}
@@ -268,14 +266,14 @@ export function FoodIndexView({
             {sqResults.map((r) => (
               <div
                 key={r.id}
-                className="border border-slate-200 rounded-lg p-3.5 flex flex-col justify-between gap-3 hover:border-teal-200 transition-colors"
+                className="border border-slate-900/[0.08] rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-slate-900/[0.15] transition-colors"
               >
                 <div>
                   <a
                     href={`https://spoonacular.com/recipes/${r.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-start gap-1.5 font-medium text-slate-900 hover:text-teal-800 text-sm leading-snug"
+                    className="inline-flex items-start gap-1.5 font-medium text-slate-950 hover:text-[#0d6e66] text-sm leading-snug"
                   >
                     <span>{r.title}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
@@ -292,7 +290,7 @@ export function FoodIndexView({
                     type="button"
                     onClick={() => void handleImportRecipe(r)}
                     disabled={addingId === r.id}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60"
+                    className="hp-btn-soft px-3 text-xs lg:min-h-[34px]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{addingId === r.id ? 'Adding…' : 'Add to Lunch Plan'}</span>
@@ -310,7 +308,7 @@ export function FoodIndexView({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
+        <div className="hp-card p-10 text-center space-y-3">
           <p className="text-sm font-medium text-slate-800">
             No whole foods match your current filters.
           </p>
@@ -321,7 +319,7 @@ export function FoodIndexView({
               setPathway('all');
               setMarket('all');
             }}
-            className="px-4 py-2 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors"
+            className="hp-btn-soft px-4 text-xs"
           >
             Clear Filters
           </button>
@@ -337,60 +335,60 @@ export function FoodIndexView({
               >
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs text-teal-800 font-semibold">
+                    <span className="text-xs text-[#0d6e66] font-semibold">
                       {getInclusivePathwayLabel(food.primaryPathway, sex)}
                       {food.isCustom && (
                         <span className="text-slate-500 font-normal"> · Custom Local</span>
                       )}
                     </span>
-                    <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">
+                    <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-950 whitespace-nowrap">
                       {formatCurrency(food.pricePer100gInr, locationId)} / 100g
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-display text-base font-semibold text-slate-900">
+                    <h3 className="font-display text-base font-semibold text-slate-950">
                       {food.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-500">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       {food.localName} · {region.marketChannelLabels[food.marketChannel]}
                     </p>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                     {food.bioactiveMechanism}
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-3 border-t border-slate-100">
-                  <div className="grid grid-cols-5 gap-2 text-center bg-slate-50 border border-slate-100 rounded-xl py-2.5 px-2">
+                <div className="space-y-3 pt-3 border-t border-slate-900/[0.06]">
+                  <div className="grid grid-cols-5 divide-x divide-slate-900/[0.06] text-center bg-slate-50/70 rounded-xl py-2.5 px-1">
                     <div>
-                      <span className="block text-xs text-slate-500">Protein</span>
-                      <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900">
+                      <span className="block text-[11px] text-slate-500">Protein</span>
+                      <span className="font-mono tabular-nums text-xs sm:text-[13px] font-semibold text-slate-950">
                         {food.per100g.proteinG}g
                       </span>
                     </div>
                     <div>
-                      <span className="block text-xs text-slate-500">Fat</span>
-                      <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900">
+                      <span className="block text-[11px] text-slate-500">Fat</span>
+                      <span className="font-mono tabular-nums text-xs sm:text-[13px] font-semibold text-slate-950">
                         {food.per100g.fatG}g
                       </span>
                     </div>
                     <div>
-                      <span className="block text-xs text-slate-500">Zinc</span>
-                      <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900">
+                      <span className="block text-[11px] text-slate-500">Zinc</span>
+                      <span className="font-mono tabular-nums text-xs sm:text-[13px] font-semibold text-slate-950">
                         {food.per100g.zincMg}mg
                       </span>
                     </div>
                     <div>
-                      <span className="block text-xs text-slate-500">Mg</span>
-                      <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900">
+                      <span className="block text-[11px] text-slate-500">Mg</span>
+                      <span className="font-mono tabular-nums text-xs sm:text-[13px] font-semibold text-slate-950">
                         {food.per100g.magnesiumMg}mg
                       </span>
                     </div>
                     <div>
-                      <span className="block text-xs text-slate-500">NO3</span>
-                      <span className="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-900">
+                      <span className="block text-[11px] text-slate-500">NO3</span>
+                      <span className="font-mono tabular-nums text-xs sm:text-[13px] font-semibold text-slate-950">
                         {food.per100g.nitratesMg}mg
                       </span>
                     </div>
@@ -398,26 +396,27 @@ export function FoodIndexView({
 
                   <div className="text-xs text-slate-600 space-y-1">
                     <p>
-                      <span className="font-semibold text-slate-700">
+                      <span className="font-medium text-slate-800">
                         {region.shortLabel} Sourcing:
                       </span>{' '}
                       {food.hyderabadSourceNote}
                     </p>
                     <p>
-                      <span className="font-semibold text-slate-700">Prep Tip:</span>{' '}
-                      {food.prepTip}
+                      <span className="font-medium text-slate-800">Prep Tip:</span> {food.prepTip}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-900/[0.06]">
                     <a
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer sponsored"
                       aria-label={`Buy ${food.name} (${link.sourceLabel})`}
-                      className="hp-btn-soft px-3.5 text-xs"
+                      className="hp-btn-soft px-3.5 text-xs lg:min-h-[34px]"
                     >
-                      <span>{link.isCustom ? 'Open Custom Link' : `Buy via ${link.sourceLabel}`}</span>
+                      <span>
+                        {link.isCustom ? 'Open Custom Link' : `Buy via ${link.sourceLabel}`}
+                      </span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
 
@@ -425,7 +424,7 @@ export function FoodIndexView({
                       <button
                         type="button"
                         onClick={() => onOpenAffiliateModal(food.id)}
-                        className="hp-btn-secondary px-3 text-xs"
+                        className="hp-btn-secondary px-3 text-xs lg:min-h-[34px]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         <span>Edit Link</span>
@@ -436,7 +435,7 @@ export function FoodIndexView({
                           type="button"
                           onClick={() => onDeleteCustomFood(food.id)}
                           aria-label={`Delete custom food ${food.name}`}
-                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-xs font-medium text-red-700 hover:bg-red-50 border border-red-200 rounded-xl transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium text-red-700 hover:bg-red-50 border border-red-200/80 rounded-[10px] transition-colors whitespace-nowrap"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>

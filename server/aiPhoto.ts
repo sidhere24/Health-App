@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { normalizeIdentifyResponse, type PhotoIdentifyResult } from '../src/utils/aiPhoto';
+import { normalizeIdentifyResponse, type PhotoIdentifyResult } from '../src/utils/aiPhoto.ts';
 
 export async function identifyFromPhoto(imageDataUrl: string): Promise<PhotoIdentifyResult> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();

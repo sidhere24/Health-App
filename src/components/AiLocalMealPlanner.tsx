@@ -204,14 +204,14 @@ export function AiLocalMealPlanner({
     <section
       id="ai-local-planner"
       aria-label="AI Location-Based Meal Prep Planner"
-      className="bg-white border border-slate-200 rounded-xl p-5 space-y-5"
+      className="hp-card p-5 sm:p-6 space-y-5"
     >
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-900/[0.06]">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-teal-800">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#0d6e66]">
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
               <span>AI Regional Meal Prep Studio</span>
             </span>
             {isAiPlanActive && savedPlan && (
@@ -219,13 +219,13 @@ export function AiLocalMealPlanner({
                 <span className="text-slate-300" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-teal-700 font-semibold">
+                <span className="text-[#0d6e66] font-semibold">
                   Active: {savedPlan.locationName}
                 </span>
               </>
             )}
           </div>
-          <h3 className="font-display text-base font-semibold text-slate-900">
+          <h3 className="font-display text-lg font-semibold text-slate-950">
             Generate a 7-Day Prep Plan From Your Local Markets &amp; Foods
           </h3>
           <p className="text-xs text-slate-500">
@@ -246,7 +246,7 @@ export function AiLocalMealPlanner({
           <button
             type="button"
             onClick={onRestoreCuratedPlan}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap self-start lg:self-auto shrink-0"
+            className="hp-btn-secondary px-3 text-xs lg:min-h-[36px] self-start lg:self-auto shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Restore Curated Plan</span>
@@ -266,7 +266,7 @@ export function AiLocalMealPlanner({
                 type="button"
                 onClick={handleDetectLocation}
                 disabled={locating || loading}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:text-teal-900 disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0d6e66] hover:text-[#0a5852] disabled:opacity-50"
               >
                 <LocateFixed className="w-3 h-3" />
                 <span>{locating ? 'Locating…' : 'Use My Area'}</span>
@@ -283,7 +283,7 @@ export function AiLocalMealPlanner({
                   setLocationEdited(true);
                 }}
                 placeholder="e.g., Vijayawada, Kochi, Pune, Austin TX, London"
-                className="w-full pl-9 pr-3 py-2.5 min-h-[42px] text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+                className="hp-input pl-9 text-xs"
               />
             </div>
           </div>
@@ -298,7 +298,7 @@ export function AiLocalMealPlanner({
               value={kitchenNote}
               onChange={(e) => setKitchenNote(e.target.value)}
               placeholder="e.g., Pressure cooker + tawa, 20-min weekday limit, low spice"
-              className="w-full px-3 py-2.5 min-h-[42px] text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+              className="hp-input text-xs"
             />
           </div>
         </div>
@@ -313,7 +313,7 @@ export function AiLocalMealPlanner({
             value={foodsInput}
             onChange={(e) => setFoodsInput(e.target.value)}
             placeholder="e.g., Fresh sardines, Gongura leaves, Ragi flour, Country eggs, Peanuts"
-            className="w-full px-3 py-2.5 min-h-[42px] text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+            className="hp-input text-xs"
           />
 
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -328,10 +328,10 @@ export function AiLocalMealPlanner({
                   type="button"
                   onClick={() => handleToggleSuggestion(item)}
                   aria-pressed={selected}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors ${
                     selected
-                      ? 'bg-teal-50 border-teal-300 text-teal-900'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-[#0d6e66]/[0.08] border-[#0d6e66]/25 text-[#0d6e66]'
+                      : 'bg-white border-slate-900/[0.09] text-slate-600 hover:bg-slate-50 hover:text-slate-950'
                   }`}
                 >
                   {selected ? `✓ ${item}` : `+ ${item}`}
@@ -345,7 +345,7 @@ export function AiLocalMealPlanner({
           <div
             role="alert"
             data-testid="ai-planner-error"
-            className="flex items-start gap-2.5 px-3.5 py-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800"
+            className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-red-50/80 border border-red-200/80 text-xs text-red-800"
           >
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -355,9 +355,9 @@ export function AiLocalMealPlanner({
         {statusNote && !error && (
           <div
             role="status"
-            className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-900"
+            className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-900/[0.08] text-xs text-slate-800"
           >
-            <Check className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+            <Check className="w-4 h-4 text-[#0d6e66] shrink-0 mt-0.5" />
             <span>{statusNote}</span>
           </div>
         )}
@@ -371,7 +371,7 @@ export function AiLocalMealPlanner({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="hp-btn-primary px-4 text-xs shrink-0"
           >
             {loading ? (
               <>
@@ -392,12 +392,12 @@ export function AiLocalMealPlanner({
       {savedPlan && materializedPreview && (
         <div
           data-testid="ai-plan-preview"
-          className="pt-4 border-t border-slate-200 space-y-4"
+          className="pt-4 border-t border-slate-900/[0.06] space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 bg-slate-50/70 border border-slate-900/[0.06] rounded-xl p-4">
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 text-xs">
-                <span className="font-display font-semibold text-slate-900">
+                <span className="font-display font-semibold text-slate-950">
                   {savedPlan.locationName} — AI Regional Prep Plan
                 </span>
                 <span className="text-slate-300" aria-hidden="true">
@@ -420,7 +420,7 @@ export function AiLocalMealPlanner({
                     `Applied ${savedPlan.locationName} plan to your Daily Tracker, Weekly Matrix, Batch Checklists, and Grocery List.`
                   );
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap"
+                className="hp-btn-primary px-3.5 text-xs lg:min-h-[36px]"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{isAiPlanActive ? 'Re-Apply & Rescale Plan' : 'Apply to Active Plan'}</span>
@@ -431,14 +431,14 @@ export function AiLocalMealPlanner({
           {/* Local Staples Sourced + Affiliate Buy Links */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-display text-xs font-semibold text-slate-900">
+              <h4 className="font-display text-xs font-semibold text-slate-950">
                 Local Whole Foods Sourced for {savedPlan.locationName}
               </h4>
               {materializedPreview.foods.length > 6 && (
                 <button
                   type="button"
                   onClick={() => setShowAllStaples((prev) => !prev)}
-                  className="text-xs font-medium text-teal-700 hover:text-teal-900"
+                  className="text-xs font-medium text-[#0d6e66] hover:text-[#0a5852]"
                 >
                   {showAllStaples
                     ? 'Show fewer'
@@ -447,10 +447,10 @@ export function AiLocalMealPlanner({
               )}
             </div>
 
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+            <div className="overflow-x-auto border border-slate-900/[0.07] rounded-xl">
               <table className="w-full text-left border-collapse text-xs min-w-[680px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
+                  <tr className="bg-slate-50/70 border-b border-slate-900/[0.06] text-[11px] uppercase tracking-[0.04em] font-semibold text-slate-500">
                     <th className="py-2.5 px-3">Local Food</th>
                     <th className="py-2.5 px-3">Where to Source</th>
                     <th className="py-2.5 px-3 text-right">Per 100g</th>
@@ -458,13 +458,13 @@ export function AiLocalMealPlanner({
                     <th className="py-2.5 px-3 text-right">Store Link</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-900/[0.06]">
                   {visibleStaples.map((food) => {
                     const link = buildIngredientPurchaseLink(food, affiliateConfig);
                     return (
-                      <tr key={food.id} className="hover:bg-slate-50/70">
+                      <tr key={food.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-2.5 px-3 align-top">
-                          <span className="font-medium text-slate-900">{food.name}</span>
+                          <span className="font-medium text-slate-950">{food.name}</span>
                           <span className="block text-[11px] text-slate-500">{food.localName}</span>
                         </td>
                         <td className="py-2.5 px-3 align-top text-slate-600">
@@ -473,7 +473,7 @@ export function AiLocalMealPlanner({
                         <td className="py-2.5 px-3 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                           {food.per100g.calories} kcal · {food.per100g.proteinG}g P
                         </td>
-                        <td className="py-2.5 px-3 align-top text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 align-top text-right font-mono tabular-nums font-medium text-slate-950 whitespace-nowrap">
                           {formatCurrency(food.pricePer100gInr, profile.locationId)}
                         </td>
                         <td className="py-2.5 px-3 align-top text-right whitespace-nowrap">
@@ -482,7 +482,7 @@ export function AiLocalMealPlanner({
                             target="_blank"
                             rel="noopener noreferrer sponsored"
                             aria-label={`Buy ${food.name} on ${link.sourceLabel}`}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline"
                           >
                             <span>Buy</span>
                             <ExternalLink className="w-3 h-3" />
@@ -498,7 +498,7 @@ export function AiLocalMealPlanner({
 
           {/* Compact 7-Day Rotation Preview */}
           <div className="space-y-2">
-            <h4 className="font-display text-xs font-semibold text-slate-900">
+            <h4 className="font-display text-xs font-semibold text-slate-950">
               7-Day Regional Rotation Preview
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -507,9 +507,9 @@ export function AiLocalMealPlanner({
                 return (
                   <div
                     key={day}
-                    className="border border-slate-200 rounded-lg p-3 bg-white space-y-1.5 text-xs"
+                    className="border border-slate-900/[0.07] rounded-xl p-3 bg-white space-y-1.5 text-xs"
                   >
-                    <div className="font-display font-semibold text-teal-800">{day}</div>
+                    <div className="font-display font-semibold text-[#0d6e66]">{day}</div>
                     <p className="text-[11px] text-slate-700 truncate">
                       <span className="text-slate-400">BF:</span>{' '}
                       {previewMealsByKey[sched.breakfast]?.name}

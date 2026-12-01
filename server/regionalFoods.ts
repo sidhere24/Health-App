@@ -1,4 +1,4 @@
-import { getSpoonacularApiKey, cachedGet } from './spoonacular';
+import { getSpoonacularApiKey, cachedGet } from './spoonacular.ts';
 import type { HormonalPathway, LocationId, MarketChannel, WholeFood } from '../src/types/nutrition';
 
 // Spoonacular returns prices in US Cents; converting to INR-normalized prices so

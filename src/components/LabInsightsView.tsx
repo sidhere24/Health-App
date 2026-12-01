@@ -201,32 +201,34 @@ export function LabInsightsView({
       {aiServerUnavailable && (
         <div
           role="note"
-          className="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="hp-card bg-amber-50/70 border-amber-300/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start sm:items-center gap-2.5 min-w-0">
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-            <div className="text-xs sm:text-sm text-amber-900 leading-snug">
-              <strong className="font-semibold">AI features unavailable:</strong>{' '}
-              Gemini AI is not configured on this server (missing GEMINI_API_KEY). Upload and manual entry still work — AI analysis will be available once the server key is set.
+            <div className="text-xs sm:text-sm text-amber-950 leading-snug">
+              <strong className="font-semibold">AI features unavailable:</strong> Gemini AI is not
+              configured on this server (missing GEMINI_API_KEY). Upload and manual entry still
+              work — AI analysis will be available once the server key is set.
             </div>
           </div>
           <button
             type="button"
             onClick={() => setAiServerUnavailable(false)}
-            className="self-end sm:self-center px-3 py-1.5 min-h-[44px] text-xs font-semibold text-amber-800 hover:bg-amber-100 rounded-xl transition-colors whitespace-nowrap shrink-0"
+            className="self-end sm:self-center px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-semibold text-amber-900 hover:bg-amber-100/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Dismiss
           </button>
         </div>
       )}
+
       {/* Header + 3-Screen Non-Scrolling Switcher */}
-      <div className="hp-card p-4 sm:p-5 space-y-4">
+      <div className="hp-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Gemini AI Nutrition & Biomarker Guide · {profile.age} yrs · {region.shortLabel}
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 mt-0.5 text-balance">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 mt-0.5 text-balance">
               Lab Test Analyzer & Smart Test Advisor
             </h2>
           </div>
@@ -238,7 +240,7 @@ export function LabInsightsView({
         <div
           role="tablist"
           aria-label="Lab test advisor screens"
-          className="grid grid-cols-3 p-1 bg-slate-100 border border-slate-200/80 rounded-xl gap-1"
+          className="grid grid-cols-3 p-1 bg-slate-200/60 border border-slate-900/[0.06] rounded-[11px] gap-1"
         >
           {[
             { id: 'upload' as const, label: '1. Upload Results', mobileLabel: '1. Upload' },
@@ -257,10 +259,10 @@ export function LabInsightsView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSubScreen(tab.id)}
-                className={`py-2 px-2 min-h-[44px] text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+                className={`py-2 px-2 min-h-[44px] lg:min-h-[36px] text-xs sm:text-[13px] rounded-[8px] transition-all duration-150 whitespace-nowrap truncate ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+                    : 'text-slate-600 font-medium hover:text-slate-950'
                 }`}
               >
                 <span className="sm:hidden">{tab.mobileLabel}</span>
@@ -274,7 +276,7 @@ export function LabInsightsView({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-amber-900"
+          className="flex items-start gap-2.5 px-4 py-3 bg-amber-50/80 border border-amber-300/60 rounded-xl text-xs sm:text-sm text-amber-950"
         >
           <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
@@ -285,12 +287,12 @@ export function LabInsightsView({
       {subScreen === 'upload' && (
         <section
           aria-label="Upload or paste lab test results"
-          className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+          className="hp-card p-5 sm:p-6 space-y-5"
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* File Upload Box */}
-            <div className="space-y-2.5">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-slate-700">
                 Upload Blood / Lab Report Photo or PDF (Optional)
               </label>
               <input
@@ -301,14 +303,14 @@ export function LabInsightsView({
                 className="sr-only"
                 id="lab-report-upload"
               />
-              <div className="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50/70 space-y-2.5">
-                <Upload className="w-6 h-6 text-teal-700 mx-auto" />
+              <div className="border border-dashed border-slate-300 hover:border-[#0d6e66]/50 rounded-xl p-6 text-center bg-slate-50/60 transition-colors space-y-2.5">
+                <Upload className="w-6 h-6 text-[#0d6e66] mx-auto" />
                 {fileAttachment ? (
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold text-slate-900 truncate">
+                    <p className="text-sm font-semibold text-slate-950 truncate">
                       {fileAttachment.fileName}
                     </p>
-                    <p className="text-xs text-teal-700 font-medium">
+                    <p className="text-xs text-[#0d6e66] font-medium">
                       Ready to analyze with Gemini AI ({fileAttachment.mimeType})
                     </p>
                     <button
@@ -317,7 +319,7 @@ export function LabInsightsView({
                         setFileAttachment(null);
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-100"
+                      className="hp-btn-secondary px-3 text-xs lg:min-h-[34px]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Remove File</span>
@@ -325,7 +327,7 @@ export function LabInsightsView({
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm font-medium text-slate-900">
                       Attach PNG, JPG, WEBP, or PDF (max 4 MB)
                     </p>
                     <p className="text-xs text-slate-500">
@@ -333,9 +335,9 @@ export function LabInsightsView({
                     </p>
                     <label
                       htmlFor="lab-report-upload"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg cursor-pointer transition-colors"
+                      className="hp-btn-secondary px-4 text-xs cursor-pointer lg:min-h-[36px] mt-1"
                     >
-                      <FileText className="w-3.5 h-3.5" />
+                      <FileText className="w-3.5 h-3.5 text-[#0d6e66]" />
                       <span>Choose Lab Report</span>
                     </label>
                   </>
@@ -348,14 +350,14 @@ export function LabInsightsView({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="lab-pasted-text"
-                  className="text-xs font-semibold text-slate-700"
+                  className="text-xs font-medium text-slate-700"
                 >
                   Or Paste Key Lab Numbers
                 </label>
                 <button
                   type="button"
                   onClick={() => setPastedResults(SAMPLE_LAB_TEXT)}
-                  className="text-xs font-medium text-teal-700 hover:text-teal-800 underline underline-offset-2"
+                  className="text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline underline-offset-2"
                 >
                   Try Sample Lab Values
                 </button>
@@ -366,11 +368,11 @@ export function LabInsightsView({
                 value={pastedResults}
                 onChange={(e) => setPastedResults(e.target.value)}
                 placeholder="Example: Vitamin D 19 ng/mL, Ferritin 28 ng/mL, HbA1c 5.7%, Vitamin B12 310 pg/mL..."
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+                className="hp-input py-2.5 text-sm leading-relaxed"
               />
 
               <label className="block">
-                <span className="block text-xs font-semibold text-slate-700 mb-1">
+                <span className="block text-xs font-medium text-slate-700 mb-1">
                   Symptoms or Goals (Optional)
                 </span>
                 <input
@@ -378,28 +380,28 @@ export function LabInsightsView({
                   value={symptomsOrGoals}
                   onChange={(e) => setSymptomsOrGoals(e.target.value)}
                   placeholder="e.g., afternoon fatigue, slow workout recovery, hair thinning, energy"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+                  className="hp-input text-sm"
                 />
               </label>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-900/[0.06] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSubScreen('tests')}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[46px] text-xs sm:text-sm font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl whitespace-nowrap"
+              className="hp-btn-secondary px-4 text-xs sm:text-[13px]"
             >
-              <ClipboardList className="w-4 h-4 text-teal-700" />
+              <ClipboardList className="w-4 h-4 text-[#0d6e66]" />
               <span>Don’t Have Results? View Suggested Tests</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-slate-400" />
             </button>
 
             <button
               type="button"
               disabled={loadingMode !== null}
               onClick={() => runGeminiLabRequest('analyze_results')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[46px] text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
+              className="hp-btn-primary px-5 text-xs sm:text-sm"
             >
               {loadingMode === 'analyze_results' ? (
                 <>
@@ -419,18 +421,16 @@ export function LabInsightsView({
 
       {/* Screen 2: Suggested Diagnostic Tests to Get a Clearer Picture */}
       {subScreen === 'tests' && (
-        <section
-          aria-label="Recommended lab tests"
-          className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-        >
+        <section aria-label="Recommended lab tests" className="hp-card p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="font-display text-base font-semibold text-slate-950">
                 Suggested Blood & Nutrient Tests for Your Profile
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Calibrated for {profile.sex ?? 'neutral'} · {profile.age} yrs · {profile.diet ?? 'non-veg'}.
-                Tap tests to build a checklist for your physician or diagnostic lab.
+                Calibrated for {profile.sex ?? 'neutral'} · {profile.age} yrs ·{' '}
+                {profile.diet ?? 'non-veg'}. Tap tests to build a checklist for your physician or
+                diagnostic lab.
               </p>
             </div>
 
@@ -439,12 +439,12 @@ export function LabInsightsView({
                 type="button"
                 disabled={loadingMode !== null}
                 onClick={() => runGeminiLabRequest('suggest_tests')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg disabled:opacity-60 whitespace-nowrap"
+                className="hp-btn-secondary px-3.5 text-xs lg:min-h-[36px]"
               >
                 {loadingMode === 'suggest_tests' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0d6e66]" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#0d6e66]" />
                 )}
                 <span>Personalize with Gemini AI</span>
               </button>
@@ -452,9 +452,13 @@ export function LabInsightsView({
               <button
                 type="button"
                 onClick={handleCopyChecklist}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg whitespace-nowrap"
+                className="hp-btn-primary px-3.5 text-xs lg:min-h-[36px]"
               >
-                {copiedChecklist ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedChecklist ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
                 <span>
                   {copiedChecklist
                     ? 'Copied Checklist'
@@ -464,7 +468,7 @@ export function LabInsightsView({
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+          <div className="divide-y divide-slate-900/[0.06] border border-slate-900/[0.07] rounded-xl overflow-hidden">
             {displayedTests.map((test) => {
               const checked = Boolean(selectedTestIds[test.id]);
               return (
@@ -475,13 +479,13 @@ export function LabInsightsView({
                     setSelectedTestIds((prev) => ({ ...prev, [test.id]: !prev[test.id] }))
                   }
                   className={`w-full text-left p-4 flex items-start gap-3 transition-colors ${
-                    checked ? 'bg-teal-50/50' : 'bg-white hover:bg-slate-50'
+                    checked ? 'bg-slate-50/80' : 'bg-white hover:bg-slate-50/50'
                   }`}
                 >
                   <span
-                    className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                    className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                       checked
-                        ? 'bg-teal-700 border-teal-700 text-white'
+                        ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
                         : 'border-slate-300 bg-white'
                     }`}
                   >
@@ -492,22 +496,26 @@ export function LabInsightsView({
                       <span
                         className={
                           test.priority === 'Core'
-                            ? 'text-teal-700 font-semibold'
+                            ? 'text-[#0d6e66] font-semibold'
                             : 'text-slate-700 font-medium'
                         }
                       >
                         {test.priority}
                       </span>
-                      <span aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">
+                        ·
+                      </span>
                       <span>{test.category}</span>
                       {test.fastingRequired && (
                         <>
-                          <span aria-hidden="true">·</span>
+                          <span className="text-slate-300" aria-hidden="true">
+                            ·
+                          </span>
                           <span className="text-amber-700 font-medium">Fasting Draw</span>
                         </>
                       )}
                     </div>
-                    <p className="text-sm font-semibold text-slate-900 mt-0.5">{test.testName}</p>
+                    <p className="text-sm font-semibold text-slate-950 mt-0.5">{test.testName}</p>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                       {test.whyRecommended}
                     </p>
@@ -517,18 +525,18 @@ export function LabInsightsView({
             })}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-slate-900/[0.06] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSubScreen('upload')}
-              className="text-xs font-medium text-slate-600 hover:text-slate-900 min-h-[44px] px-2"
+              className="text-xs font-medium text-slate-600 hover:text-slate-950 min-h-[44px] lg:min-h-[36px] px-2 transition-colors"
             >
               Back to Upload
             </button>
             <button
               type="button"
               onClick={() => setSubScreen('insights')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-xl whitespace-nowrap"
+              className="hp-btn-soft px-4 text-xs sm:text-[13px] lg:min-h-[38px]"
             >
               <span>Next: AI Food Plan</span>
               <ArrowRight className="w-4 h-4" />
@@ -541,12 +549,12 @@ export function LabInsightsView({
       {subScreen === 'insights' && (
         <section
           aria-label="Gemini AI lab nutrition action plan"
-          className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+          className="hp-card p-5 sm:p-6 space-y-5"
         >
           {!savedReport ? (
             <div className="py-8 text-center space-y-3 max-w-md mx-auto">
-              <FlaskConical className="w-8 h-8 text-teal-700 mx-auto" />
-              <h3 className="text-base font-semibold text-slate-900">
+              <FlaskConical className="w-8 h-8 text-[#0d6e66] mx-auto" />
+              <h3 className="font-display text-base font-semibold text-slate-950">
                 No Gemini Lab Report Generated Yet
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -557,7 +565,7 @@ export function LabInsightsView({
                 <button
                   type="button"
                   onClick={() => setSubScreen('upload')}
-                  className="px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl"
+                  className="hp-btn-primary px-4 text-xs sm:text-[13px]"
                 >
                   Upload or Paste Results
                 </button>
@@ -565,7 +573,7 @@ export function LabInsightsView({
                   type="button"
                   disabled={loadingMode !== null}
                   onClick={() => runGeminiLabRequest('suggest_tests')}
-                  className="px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-xl"
+                  className="hp-btn-secondary px-4 text-xs sm:text-[13px]"
                 >
                   {loadingMode === 'suggest_tests' ? 'Generating...' : 'Suggest Tests via Gemini AI'}
                 </button>
@@ -574,7 +582,7 @@ export function LabInsightsView({
           ) : (
             <>
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold text-teal-700">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0d6e66]">
                   Gemini AI Educational Summary
                 </span>
                 <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
@@ -591,13 +599,13 @@ export function LabInsightsView({
                       return (
                         <div
                           key={`${marker.name}-${idx}`}
-                          className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1"
+                          className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-900/[0.06] space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-slate-900">{marker.name}</span>
+                            <span className="font-semibold text-slate-950">{marker.name}</span>
                             <span className={st.className}>{st.label}</span>
                           </div>
-                          <div className="font-mono tabular-nums text-base font-semibold text-slate-900">
+                          <div className="font-mono tabular-nums text-base font-semibold text-slate-950">
                             {marker.value} {marker.unit}
                           </div>
                           <p className="text-xs text-slate-600 leading-snug">{marker.note}</p>
@@ -613,17 +621,17 @@ export function LabInsightsView({
                   <h4 className="text-xs font-semibold text-slate-700">
                     Whole-Food Priorities ({region.shortLabel})
                   </h4>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-slate-900/[0.06] border border-slate-900/[0.07] rounded-xl overflow-hidden">
                     {savedReport.priorityFoodFocus.map((focus, idx) => (
                       <div
                         key={`${focus.foodOrNutrient}-${idx}`}
-                        className="p-3.5 rounded-xl border border-slate-200/80 bg-white space-y-1"
+                        className="p-4 bg-white space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-slate-900 text-sm">
+                          <span className="font-semibold text-slate-950 text-sm">
                             {focus.foodOrNutrient}
                           </span>
-                          <span className="text-teal-700 font-medium capitalize">
+                          <span className="text-[#0d6e66] font-medium capitalize">
                             Best at {focus.suggestedMealSlot}
                           </span>
                         </div>
@@ -652,7 +660,7 @@ export function LabInsightsView({
                 </div>
               )}
 
-              <p className="text-xs text-slate-500 pt-2 border-t border-slate-100 leading-relaxed">
+              <p className="text-xs text-slate-500 pt-3 border-t border-slate-900/[0.06] leading-relaxed">
                 {savedReport.medicalDisclaimer}
               </p>
 
@@ -660,14 +668,14 @@ export function LabInsightsView({
                 <button
                   type="button"
                   onClick={() => setSubScreen('upload')}
-                  className="px-3.5 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl"
+                  className="hp-btn-secondary px-3.5 text-xs lg:min-h-[38px]"
                 >
                   Analyze Another Report
                 </button>
                 <button
                   type="button"
                   onClick={onJumpToNextWeek}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl whitespace-nowrap"
+                  className="hp-btn-primary px-4 text-xs sm:text-[13px] lg:min-h-[38px]"
                 >
                   <span>Apply to Next Week Prep</span>
                   <ArrowRight className="w-4 h-4" />

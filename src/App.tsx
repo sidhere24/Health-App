@@ -1073,10 +1073,10 @@ export default function App() {
   })();
 
   return (
-    <div id="top" className="min-h-screen flex bg-[#f7f9f8] text-slate-900">
+    <div id="top" className="min-h-screen flex bg-[#f8f9fa] text-slate-900">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-teal-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-[#0d6e66] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
       >
         Skip to main content
       </a>
@@ -1106,24 +1106,24 @@ export default function App() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:py-6 max-w-[1280px] w-full mx-auto space-y-5 focus:outline-none"
+          className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:py-7 max-w-[1240px] w-full mx-auto space-y-6 focus:outline-none"
         >
-          {!localStorageWarningDismissed && hasStoredData && (
+          {!localStorageWarningDismissed && hasStoredData && state.onboardingComplete && (
             <div
               role="note"
-              className="bg-amber-50/90 border border-amber-200 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hp-animate-fade"
+              className="bg-white border border-slate-900/[0.08] rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 hp-animate-fade shadow-[0_1px_2px_rgba(15,23,42,0.025)]"
             >
-              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-                <p className="text-xs sm:text-sm text-amber-900 leading-snug">
-                  <strong className="font-semibold">Your data stays on this device.</strong>{' '}
-                  HydraPrep saves meals, logs, and grocery lists in your browser. Use &ldquo;Export Prep CSV&rdquo; to back up your grocery list.
+              <div className="flex items-center gap-2.5 min-w-0">
+                <AlertTriangle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <p className="text-xs text-slate-600 leading-snug">
+                  <strong className="font-medium text-slate-800">Saved locally on this device.</strong>{' '}
+                  Use Export CSV anytime to back up your grocery list.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLocalStorageWarningDismissed(true)}
-                className="self-end sm:self-center px-3 py-1.5 min-h-[44px] text-xs font-semibold text-amber-800 hover:bg-amber-100 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="px-2.5 py-1 min-h-[36px] text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Dismiss
               </button>

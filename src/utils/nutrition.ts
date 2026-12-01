@@ -1,6 +1,6 @@
-import { DAYS_OF_WEEK, HYDERABAD_FOODS, MEAL_LIBRARY } from '../data/hyderabadMeals';
-import { getAgeGroupForAge, localizeWholeFood, REGIONS } from '../data/regions';
-import { UK_MEALS, US_MEALS } from '../data/usUkMeals';
+import { DAYS_OF_WEEK, HYDERABAD_FOODS, MEAL_LIBRARY } from '../data/hyderabadMeals.ts';
+import { getAgeGroupForAge, localizeWholeFood, REGIONS } from '../data/regions.ts';
+import { UK_MEALS, US_MEALS } from '../data/usUkMeals.ts';
 import type {
   ActivityLevel,
   AllergenId,

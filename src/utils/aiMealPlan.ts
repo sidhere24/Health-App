@@ -1,4 +1,4 @@
-import { DAYS_OF_WEEK } from '../data/hyderabadMeals';
+import { DAYS_OF_WEEK } from '../data/hyderabadMeals.ts';
 import type {
   ActivityLevel,
   AiGeneratedFoodItem,
@@ -20,7 +20,7 @@ import type {
   WeekPlan,
   WholeFood,
 } from '../types/nutrition';
-import { inferMealDifficulty } from './nutrition';
+import { inferMealDifficulty } from './nutrition.ts';
 
 const VALID_MARKET_CHANNELS: MarketChannel[] = [
   'Rythu Bazaar · Produce',

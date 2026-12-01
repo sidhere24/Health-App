@@ -67,13 +67,13 @@ export function SocialShareBar({
 
   return (
     <div
-      className="bg-white border border-slate-200/90 rounded-xl px-4 sm:px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="hp-card px-5 py-4"
       data-testid="social-share-bar"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <h4 className="font-display text-sm font-semibold text-slate-900 inline-flex items-center gap-1.5">
-          <Share2 className="w-4 h-4 text-teal-700 shrink-0" />
-          <span>Share Your Plan (WhatsApp & Link)</span>
+        <h4 className="font-display text-sm font-semibold text-slate-950 inline-flex items-center gap-2">
+          <Share2 className="w-4 h-4 text-[#0d6e66] shrink-0" />
+          <span>Share Your Plan</span>
         </h4>
         <span
           className="text-xs text-slate-500 font-mono truncate max-w-full sm:max-w-md"
@@ -86,15 +86,15 @@ export function SocialShareBar({
         <button
           type="button"
           onClick={() => void copyTo(statusText, 'Status copied — paste it anywhere!')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap"
+          className="hp-btn-secondary lg:min-h-[36px] text-xs"
         >
-          <Copy className="w-4 h-4" />
+          <Copy className="w-3.5 h-3.5 text-slate-500" />
           <span>Copy status</span>
         </button>
         <button
           type="button"
           onClick={() => void copyTo(planText, 'Plan copied for WhatsApp — paste and share!')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap"
+          className="hp-btn-soft lg:min-h-[36px] text-xs"
         >
           <Copy className="w-3.5 h-3.5" />
           <span>Copy for WhatsApp</span>
@@ -102,14 +102,14 @@ export function SocialShareBar({
         <button
           type="button"
           onClick={handleCopyShareLink}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors whitespace-nowrap"
+          className="hp-btn-secondary lg:min-h-[36px] text-xs"
         >
-          <Link2 className="w-3.5 h-3.5 text-teal-700" />
+          <Link2 className="w-3.5 h-3.5 text-[#0d6e66]" />
           <span>Copy share link</span>
         </button>
       </div>
       {copiedNote && (
-        <p role="status" aria-live="polite" className="mt-2.5 text-xs text-teal-700 font-medium">
+        <p role="status" aria-live="polite" className="mt-2.5 text-xs text-[#0d6e66] font-medium">
           {copiedNote}
         </p>
       )}

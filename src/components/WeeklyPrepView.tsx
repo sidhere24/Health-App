@@ -159,20 +159,24 @@ export function WeeklyPrepView({
       <div
         role="tablist"
         aria-label="Weekly planner sections"
-        className="grid grid-cols-3 p-1 bg-slate-100 border border-slate-200 rounded-xl gap-1"
+        className="grid grid-cols-3 p-1 bg-slate-200/60 border border-slate-900/[0.06] rounded-[11px] gap-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeSection === 'next_week'}
           onClick={() => onChangeSection('next_week')}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[44px] lg:min-h-[38px] text-xs sm:text-[13px] rounded-[8px] transition-all duration-150 whitespace-nowrap ${
             activeSection === 'next_week'
-              ? 'bg-white text-teal-800 shadow-xs border border-slate-200/80'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+              : 'text-slate-600 font-medium hover:text-slate-950'
           }`}
         >
-          <CalendarPlus className="w-4 h-4 shrink-0" />
+          <CalendarPlus
+            className={`w-4 h-4 shrink-0 ${
+              activeSection === 'next_week' ? 'text-[#0d6e66]' : 'text-slate-400'
+            }`}
+          />
           <span className="truncate">Next Week</span>
         </button>
 
@@ -181,13 +185,17 @@ export function WeeklyPrepView({
           role="tab"
           aria-selected={activeSection === 'this_week'}
           onClick={() => onChangeSection('this_week')}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[44px] lg:min-h-[38px] text-xs sm:text-[13px] rounded-[8px] transition-all duration-150 whitespace-nowrap ${
             activeSection === 'this_week'
-              ? 'bg-white text-teal-800 shadow-xs border border-slate-200/80'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+              : 'text-slate-600 font-medium hover:text-slate-950'
           }`}
         >
-          <CalendarDays className="w-4 h-4 shrink-0" />
+          <CalendarDays
+            className={`w-4 h-4 shrink-0 ${
+              activeSection === 'this_week' ? 'text-[#0d6e66]' : 'text-slate-400'
+            }`}
+          />
           <span className="truncate">This Week</span>
         </button>
 
@@ -196,13 +204,17 @@ export function WeeklyPrepView({
           role="tab"
           aria-selected={activeSection === 'ai'}
           onClick={() => onChangeSection('ai')}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[44px] lg:min-h-[38px] text-xs sm:text-[13px] rounded-[8px] transition-all duration-150 whitespace-nowrap ${
             activeSection === 'ai'
-              ? 'bg-white text-teal-800 shadow-xs border border-slate-200/80'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+              : 'text-slate-600 font-medium hover:text-slate-950'
           }`}
         >
-          <Sparkles className="w-4 h-4 shrink-0" />
+          <Sparkles
+            className={`w-4 h-4 shrink-0 ${
+              activeSection === 'ai' ? 'text-[#0d6e66]' : 'text-slate-400'
+            }`}
+          />
           <span className="sm:hidden">AI Plan</span>
           <span className="hidden sm:inline truncate">AI Local Plan</span>
         </button>
@@ -234,12 +246,12 @@ export function WeeklyPrepView({
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs font-medium text-slate-500">
                 {isAiPlanActive && savedAiPlan
                   ? `Active AI Regional Plan (${savedAiPlan.locationName}) · Two Batch Sessions`
                   : '7-Day Rotation · Two Batch Sessions · Zero Weekday Cooking Bottlenecks'}
               </p>
-              <h2 className="font-display text-xl font-semibold text-slate-900 mt-0.5 text-balance">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 mt-0.5 text-balance">
                 This Week Meal Matrix & Batch Workflow
               </h2>
             </div>
@@ -263,17 +275,17 @@ export function WeeklyPrepView({
           <div
             role="tablist"
             aria-label="This week view mode"
-            className="lg:hidden grid grid-cols-2 p-1 bg-white border border-slate-200 rounded-xl gap-1"
+            className="lg:hidden grid grid-cols-2 p-1 bg-slate-200/60 border border-slate-900/[0.06] rounded-[11px] gap-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={thisWeekSubView === 'schedule'}
               onClick={() => setThisWeekSubView('schedule')}
-              className={`py-2 min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${
+              className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 ${
                 thisWeekSubView === 'schedule'
-                  ? 'bg-teal-700 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+                  : 'text-slate-600 font-medium hover:text-slate-950'
               }`}
             >
               7-Day Schedule
@@ -283,10 +295,10 @@ export function WeeklyPrepView({
               role="tab"
               aria-selected={thisWeekSubView === 'batch'}
               onClick={() => setThisWeekSubView('batch')}
-              className={`py-2 min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${
+              className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 ${
                 thisWeekSubView === 'batch'
-                  ? 'bg-teal-700 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+                  : 'text-slate-600 font-medium hover:text-slate-950'
               }`}
             >
               Batch Tasks ({completedBatchCount}/{batchTasks.length})
@@ -296,17 +308,17 @@ export function WeeklyPrepView({
           {/* 7-Day Schedule Section */}
           <section
             aria-label="7-Day Meal Matrix"
-            className={`${thisWeekSubView === 'schedule' ? 'block' : 'hidden lg:block'} bg-white border border-slate-200 rounded-xl overflow-hidden`}
+            className={`${thisWeekSubView === 'schedule' ? 'block' : 'hidden lg:block'} hp-card overflow-hidden`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3.5 border-b border-slate-900/[0.06] bg-white">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-medium text-slate-700">
-                  Filter by prep difficulty
+                <span className="text-xs font-medium text-slate-500">
+                  Filter by difficulty
                 </span>
                 <div
                   role="group"
                   aria-label="Filter weekly meal matrix by difficulty"
-                  className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-xl"
+                  className="inline-flex items-center p-0.5 bg-slate-200/60 border border-slate-900/[0.06] rounded-[10px] gap-0.5"
                 >
                   {(['all', ...MEAL_DIFFICULTIES] as const).map((level) => {
                     const isSelected = difficultyFilter === level;
@@ -316,10 +328,10 @@ export function WeeklyPrepView({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setDifficultyFilter(level)}
-                        className={`px-3 py-1.5 min-h-[44px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        className={`px-3 py-1.5 min-h-[40px] lg:min-h-[32px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
                           isSelected
-                            ? 'bg-white text-slate-900 shadow-xs border border-slate-200/70'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
+                            : 'text-slate-600 font-medium hover:text-slate-950'
                         }`}
                       >
                         {level === 'all' ? 'All' : level}
@@ -341,7 +353,7 @@ export function WeeklyPrepView({
                     <button
                       type="button"
                       onClick={() => onAdaptWeekDifficulty(difficultyFilter)}
-                      className="hp-btn-primary text-xs"
+                      className="hp-btn-primary text-xs lg:min-h-[34px]"
                     >
                       {difficultyFilter === 'Easy'
                         ? 'Adapt Week to Easy'
@@ -351,7 +363,7 @@ export function WeeklyPrepView({
 
                 {(difficultyFilter === 'Easy' || difficultyFilter === 'Moderate') &&
                   slotsAboveFilterCount === 0 && (
-                    <span className="text-xs font-medium text-teal-700">
+                    <span className="text-xs font-medium text-[#0d6e66]">
                       {difficultyFilter === 'Easy'
                         ? 'All 28 meals are Easy'
                         : 'All 28 meals are Easy or Moderate'}
@@ -363,14 +375,14 @@ export function WeeklyPrepView({
             {/* Mobile Compact Day-by-Day Stepper (Zero Long Scroll) */}
             {activeMobileSummary && (
               <div className="lg:hidden p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-900/[0.06]">
                   <button
                     type="button"
                     aria-label="Previous day"
                     onClick={() =>
                       setMobileDayIdx((i) => (i - 1 + DAYS_OF_WEEK.length) % DAYS_OF_WEEK.length)
                     }
-                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -378,7 +390,7 @@ export function WeeklyPrepView({
                     <button
                       type="button"
                       onClick={() => onJumpToDay(activeMobileSummary.day)}
-                      className="font-display text-sm font-semibold text-teal-700 hover:underline"
+                      className="font-display text-sm font-semibold text-[#0d6e66] hover:underline"
                     >
                       {activeMobileSummary.day} · Open in Tracker
                     </button>
@@ -392,13 +404,13 @@ export function WeeklyPrepView({
                     type="button"
                     aria-label="Next day"
                     onClick={() => setMobileDayIdx((i) => (i + 1) % DAYS_OF_WEEK.length)}
-                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-900/[0.06]">
                   {MEAL_SLOTS.map((slotMeta) => {
                     const meal = activeMobileSummary.meals[slotMeta.id];
                     const difficulty = meal ? getMealDifficulty(meal) : 'Moderate';
@@ -425,9 +437,9 @@ export function WeeklyPrepView({
                         <button
                           type="button"
                           onClick={() => onOpenSwapModal(activeMobileSummary.day, slotMeta.id)}
-                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-lg shrink-0"
+                          className="hp-btn-secondary px-3 text-xs min-h-[38px] shrink-0"
                         >
-                          <ArrowLeftRight className="w-3.5 h-3.5" />
+                          <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
                           <span>Swap</span>
                         </button>
                       </div>
@@ -439,7 +451,7 @@ export function WeeklyPrepView({
                   <button
                     type="button"
                     onClick={() => setThisWeekSubView('batch')}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl whitespace-nowrap"
+                    className="hp-btn-primary flex-1 text-xs"
                   >
                     <span>Next: Batch Prep Tasks</span>
                     <ArrowRight className="w-4 h-4" />
@@ -452,7 +464,7 @@ export function WeeklyPrepView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[920px]">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+                  <tr className="border-b border-slate-900/[0.06] bg-slate-50/70 text-[11px] uppercase tracking-[0.04em] font-semibold text-slate-500">
                     <th className="py-3 px-4">Day</th>
                     <th className="py-3 px-3">Breakfast</th>
                     <th className="py-3 px-3">Lunch</th>
@@ -465,20 +477,20 @@ export function WeeklyPrepView({
                     <th className="py-3 px-4 text-right">Cost</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-xs">
+                <tbody className="divide-y divide-slate-900/[0.06] text-xs">
                   {summaries.map((row) => {
                     const underCap = row.planned.costInr <= targets.dailyBudgetInr;
                     return (
-                      <tr key={row.day} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3 px-4 align-top">
+                      <tr key={row.day} className="hover:bg-slate-50/60 transition-colors">
+                        <td className="py-3.5 px-4 align-top">
                           <button
                             type="button"
                             onClick={() => onJumpToDay(row.day)}
-                            className="font-display font-semibold text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline text-left"
+                            className="font-display font-semibold text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline text-left"
                           >
                             {row.day}
                           </button>
-                          <span className="block text-[11px] font-mono tabular-nums text-slate-400">
+                          <span className="block text-[11px] font-mono tabular-nums text-slate-400 mt-0.5">
                             {row.consumedCount}/4 logged
                           </span>
                         </td>
@@ -493,7 +505,7 @@ export function WeeklyPrepView({
                           return (
                             <td
                               key={slot}
-                              className={`py-3 px-3 align-top max-w-[195px] transition-opacity ${
+                              className={`py-3.5 px-3 align-top max-w-[195px] transition-opacity ${
                                 difficultyFilter !== 'all' && !isMatch
                                   ? 'opacity-35 hover:opacity-100'
                                   : ''
@@ -505,7 +517,7 @@ export function WeeklyPrepView({
                                 title="Click to swap meal"
                                 className="text-left group block w-full"
                               >
-                                <span className="text-slate-800 group-hover:text-teal-700 transition-colors leading-snug line-clamp-2 block">
+                                <span className="text-slate-900 font-medium group-hover:text-[#0d6e66] transition-colors leading-snug line-clamp-2 block">
                                   {meal?.name}
                                 </span>
                                 {meal && (
@@ -524,21 +536,21 @@ export function WeeklyPrepView({
                           );
                         })}
 
-                        <td className="py-3 px-3 align-top text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
+                        <td className="py-3.5 px-3 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                           {row.planned.calories}
                         </td>
-                        <td className="py-3 px-3 align-top text-right font-mono tabular-nums text-slate-900 font-medium whitespace-nowrap">
+                        <td className="py-3.5 px-3 align-top text-right font-mono tabular-nums text-slate-950 font-semibold whitespace-nowrap">
                           {row.planned.proteinG}g
                         </td>
-                        <td className="py-3 px-3 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                        <td className="py-3.5 px-3 align-top text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
                           {row.planned.zincMg}mg
                         </td>
-                        <td className="py-3 px-3 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                        <td className="py-3.5 px-3 align-top text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
                           {row.planned.nitratesMg}mg
                         </td>
                         <td
-                          className={`py-3 px-4 align-top text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                            underCap ? 'text-teal-700' : 'text-amber-700'
+                          className={`py-3.5 px-4 align-top text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
+                            underCap ? 'text-[#0d6e66]' : 'text-amber-700'
                           }`}
                         >
                           {formatCurrency(row.planned.costInr, locationId)}
@@ -554,18 +566,18 @@ export function WeeklyPrepView({
           {/* Two-Session Batch Prep Checklists */}
           <section
             aria-label="Batch Prep Checklists"
-            className={`${thisWeekSubView === 'batch' ? 'grid' : 'hidden lg:grid'} grid-cols-1 lg:grid-cols-2 gap-6`}
+            className={`${thisWeekSubView === 'batch' ? 'grid' : 'hidden lg:grid'} grid-cols-1 lg:grid-cols-2 gap-5`}
           >
             {sessions.map((sessionName) => {
               const tasks = batchTasks.filter((t) => t.session === sessionName);
               const sessionDone = tasks.filter((t) => batchDone[t.id]).length;
 
               return (
-                <div key={sessionName} className="bg-white border border-slate-200 rounded-xl p-5">
-                  <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+                <div key={sessionName} className="hp-card p-5">
+                  <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-900/[0.06]">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-teal-700" />
-                      <h3 className="font-display text-sm font-semibold text-slate-900">
+                      <Clock className="w-4 h-4 text-[#0d6e66]" />
+                      <h3 className="font-display text-sm font-semibold text-slate-950">
                         {sessionName}
                       </h3>
                     </div>
@@ -574,7 +586,7 @@ export function WeeklyPrepView({
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-100 mt-1">
+                  <div className="divide-y divide-slate-900/[0.06] mt-1">
                     {tasks.map((task) => {
                       const checked = Boolean(batchDone[task.id]);
                       return (
@@ -584,10 +596,10 @@ export function WeeklyPrepView({
                             onClick={() => onToggleBatchTask(task.id)}
                             aria-pressed={checked}
                             aria-label={`Mark batch task "${task.title}" as ${checked ? 'incomplete' : 'complete'}`}
-                            className={`mt-0.5 w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                            className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
                               checked
-                                ? 'bg-teal-700 border-teal-700 text-white'
-                                : 'bg-white border-slate-300 text-slate-400 hover:border-teal-600'
+                                ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
+                                : 'bg-white border-slate-300 text-transparent hover:border-[#0d6e66]'
                             }`}
                           >
                             <Check className="w-4 h-4" />
@@ -597,7 +609,7 @@ export function WeeklyPrepView({
                             <div className="flex flex-wrap items-center gap-x-2 text-xs">
                               <span
                                 className={`font-medium ${
-                                  checked ? 'text-slate-400 line-through' : 'text-slate-900'
+                                  checked ? 'text-slate-400 line-through' : 'text-slate-950'
                                 }`}
                               >
                                 {task.title}

@@ -53,34 +53,34 @@ function MacroTrendTooltip({ active, payload, unitMode, fatFloorGrams }: CustomT
   const point = payload[0].payload;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-3 text-xs space-y-2 min-w-[210px]">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5">
-        <span className="font-display font-semibold text-slate-900">{point.day}</span>
+    <div className="bg-white border border-slate-900/[0.09] rounded-xl shadow-[var(--hp-shadow-elevated)] p-3 text-xs space-y-2 min-w-[210px]">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-1.5">
+        <span className="font-display font-semibold text-slate-950">{point.day}</span>
         <span className="font-mono tabular-nums text-slate-500">{point.calories} kcal</span>
       </div>
 
       <div className="space-y-1.5 font-mono tabular-nums">
         <div className="flex items-center justify-between gap-4">
-          <span className="font-sans text-teal-800 font-medium">Protein</span>
-          <span className="text-slate-900">
+          <span className="font-sans text-[#0d6e66] font-medium">Protein</span>
+          <span className="text-slate-950">
             {point.proteinG}g / {point.proteinTargetG}g ({point.proteinPct}%)
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="font-sans text-amber-700 font-medium">Fats</span>
-          <span className="text-slate-900">
+          <span className="text-slate-950">
             {point.fatG}g / {point.fatTargetG}g ({point.fatPct}%)
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="font-sans text-blue-700 font-medium">Carbs</span>
-          <span className="text-slate-900">
+          <span className="text-slate-950">
             {point.carbsG}g / {point.carbsTargetG}g ({point.carbsPct}%)
           </span>
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+      <p className="text-[11px] text-slate-500 pt-1.5 border-t border-slate-900/[0.06]">
         {point.fatG >= fatFloorGrams
           ? `Steroidogenic fat floor met (>= ${fatFloorGrams}g)`
           : `Below ${fatFloorGrams}g hormonal fat floor`}
@@ -102,10 +102,10 @@ export function WeeklyMacroTrendChart({
 }: WeeklyMacroTrendChartProps) {
   const [sourceMode, setSourceMode] = useState<TrendSourceMode>('planned');
   const [unitMode, setUnitMode] = useState<TrendUnitMode>('percent');
-  const gridColor = '#E2E8F0';
-  const xTickFill = '#475569';
-  const xAxisStroke = '#CBD5E1';
-  const refXStroke = '#94A3B8';
+  const gridColor = '#F1F5F9';
+  const xTickFill = '#64748B';
+  const xAxisStroke = '#E2E8F0';
+  const refXStroke = '#CBD5E1';
   const refXLabelFill = '#475569';
 
   const data = useMemo(
@@ -132,16 +132,16 @@ export function WeeklyMacroTrendChart({
   return (
     <section
       aria-label="Weekly Macro Intake Trend"
-      className="hp-card p-5 space-y-4"
+      className="hp-card p-5 sm:p-6 space-y-4"
     >
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3.5 border-b border-slate-900/[0.06]">
         <div>
-          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900">
+          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-950">
             Weekly Macro Intake vs. Hormonal Targets
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Tracks Mon–Sun protein, steroidogenic fats, and complex carbs against your{' '}
-            <span className="font-mono tabular-nums">
+            <span className="font-mono tabular-nums text-slate-700">
               {targets.proteinG}g P · {targets.fatG}g F · {targets.carbsG}g C
             </span>{' '}
             optimization targets.
@@ -176,7 +176,7 @@ export function WeeklyMacroTrendChart({
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-4 h-0.5 bg-teal-700 inline-block" aria-hidden="true" />
+            <span className="w-4 h-0.5 bg-[#0d6e66] inline-block" aria-hidden="true" />
             <span className="font-medium text-slate-800">Protein</span>
             <span className="font-mono tabular-nums text-slate-500">
               avg {avgProteinPct}% of {targets.proteinG}g
@@ -206,13 +206,13 @@ export function WeeklyMacroTrendChart({
       </div>
 
       {/* Recharts Trend Canvas */}
-      <div className="h-[270px] w-full min-w-0" data-testid="weekly-macro-trend-chart">
+      <div className="h-[260px] w-full min-w-0" data-testid="weekly-macro-trend-chart">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
             <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="day"
-              tick={{ fontSize: 12, fill: xTickFill }}
+              tick={{ fontSize: 11, fill: xTickFill }}
               axisLine={{ stroke: xAxisStroke }}
               tickLine={false}
             />
@@ -243,29 +243,29 @@ export function WeeklyMacroTrendChart({
             {unitMode === 'percent' ? (
               <ReferenceLine
                 y={100}
-                stroke="#0F766E"
+                stroke="#0D6E66"
                 strokeDasharray="5 4"
-                strokeOpacity={0.65}
+                strokeOpacity={0.55}
               />
             ) : (
               <>
                 <ReferenceLine
                   y={targets.proteinG}
-                  stroke="#0F766E"
+                  stroke="#0D6E66"
                   strokeDasharray="5 4"
-                  strokeOpacity={0.55}
+                  strokeOpacity={0.5}
                 />
                 <ReferenceLine
                   y={targets.fatG}
                   stroke="#D97706"
                   strokeDasharray="5 4"
-                  strokeOpacity={0.55}
+                  strokeOpacity={0.5}
                 />
                 <ReferenceLine
                   y={targets.carbsG}
                   stroke="#2563EB"
                   strokeDasharray="5 4"
-                  strokeOpacity={0.45}
+                  strokeOpacity={0.4}
                 />
               </>
             )}
@@ -274,10 +274,10 @@ export function WeeklyMacroTrendChart({
               type="monotone"
               dataKey={unitMode === 'percent' ? 'proteinPct' : 'proteinG'}
               name="Protein"
-              stroke="#0F766E"
-              strokeWidth={2.5}
-              dot={{ r: 3.5, fill: '#0F766E', strokeWidth: 0 }}
-              activeDot={{ r: 5.5, fill: '#0F766E', stroke: '#FFFFFF', strokeWidth: 2 }}
+              stroke="#0D6E66"
+              strokeWidth={2.25}
+              dot={{ r: 3, fill: '#0D6E66', strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: '#0D6E66', stroke: '#FFFFFF', strokeWidth: 2 }}
               isAnimationActive={false}
             />
             <Line
@@ -285,10 +285,10 @@ export function WeeklyMacroTrendChart({
               dataKey={unitMode === 'percent' ? 'fatPct' : 'fatG'}
               name="Healthy Fats"
               stroke="#D97706"
-              strokeWidth={2.5}
+              strokeWidth={2.25}
               strokeDasharray="6 3"
-              dot={{ r: 3.5, fill: '#D97706', strokeWidth: 0 }}
-              activeDot={{ r: 5.5, fill: '#D97706', stroke: '#FFFFFF', strokeWidth: 2 }}
+              dot={{ r: 3, fill: '#D97706', strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: '#D97706', stroke: '#FFFFFF', strokeWidth: 2 }}
               isAnimationActive={false}
             />
             <Line
@@ -297,8 +297,8 @@ export function WeeklyMacroTrendChart({
               name="Complex Carbs"
               stroke="#2563EB"
               strokeWidth={2}
-              dot={{ r: 3, fill: '#2563EB', strokeWidth: 0 }}
-              activeDot={{ r: 5, fill: '#2563EB', stroke: '#FFFFFF', strokeWidth: 2 }}
+              dot={{ r: 2.75, fill: '#2563EB', strokeWidth: 0 }}
+              activeDot={{ r: 4.75, fill: '#2563EB', stroke: '#FFFFFF', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </LineChart>

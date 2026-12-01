@@ -34,12 +34,12 @@ function AdherenceTooltip({ active, payload }: CustomTooltipProps) {
   const point = payload[0].payload;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-3 text-xs space-y-2 min-w-[195px]">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5">
-        <span className="font-display font-semibold text-slate-900">Week {point.weekLabel}</span>
+    <div className="bg-white border border-slate-900/[0.09] rounded-xl shadow-[var(--hp-shadow-elevated)] p-3 text-xs space-y-2 min-w-[195px]">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-1.5">
+        <span className="font-display font-semibold text-slate-950">Week {point.weekLabel}</span>
         <span
           className={`font-mono tabular-nums font-semibold ${
-            point.goalMet ? 'text-teal-700' : 'text-amber-700'
+            point.goalMet ? 'text-[#0d6e66]' : 'text-amber-700'
           }`}
         >
           {point.adherencePct}%
@@ -49,17 +49,17 @@ function AdherenceTooltip({ active, payload }: CustomTooltipProps) {
       <div className="space-y-1 font-mono tabular-nums">
         <div className="flex items-center justify-between gap-4">
           <span className="font-sans text-slate-600">Meals logged</span>
-          <span className="text-slate-900">
+          <span className="text-slate-950">
             {point.loggedMeals} / {point.totalMeals}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="font-sans text-slate-600">Active days</span>
-          <span className="text-slate-900">{point.activeDays} / 7</span>
+          <span className="text-slate-950">{point.activeDays} / 7</span>
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+      <p className="text-[11px] text-slate-500 pt-1.5 border-t border-slate-900/[0.06]">
         {point.goalMet
           ? `Core hormonal target met (>= ${ADHERENCE_TARGET_PCT}% or 5/7 days)`
           : `Building consistency toward ${ADHERENCE_TARGET_PCT}% baseline`}
@@ -77,16 +77,13 @@ export function WeeklyAdherenceBarChart({
   const summary = useMemo(() => buildWeeklyAdherenceChartData(weekHistory), [weekHistory]);
 
   return (
-    <section
-      aria-label="Weekly Adherence History"
-      className="hp-card p-5 space-y-4"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-3 border-b border-slate-200">
+    <section aria-label="Weekly Adherence History" className="hp-card p-5 sm:p-6 space-y-4">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-3.5 border-b border-slate-900/[0.06]">
         <div>
-          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900">
+          <h3 className="font-display text-sm sm:text-base font-semibold text-slate-950">
             Weekly Adherence History
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Archived weekly meal-prep adherence (%) against the 5-of-7 day consistency baseline (
             <span className="font-mono tabular-nums">{ADHERENCE_TARGET_PCT}%</span>).
           </p>
@@ -94,15 +91,18 @@ export function WeeklyAdherenceBarChart({
 
         {summary.totalWeeks > 0 && summary.bestWeek && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums shrink-0">
-            <span className="text-slate-700">
-              Avg <strong className="font-semibold text-slate-900">{summary.averageAdherencePct}%</strong>
+            <span className="text-slate-600">
+              Avg{' '}
+              <strong className="font-semibold text-slate-950">
+                {summary.averageAdherencePct}%
+              </strong>
             </span>
             <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="text-slate-700">
+            <span className="text-slate-600">
               Best{' '}
-              <strong className="font-semibold text-slate-900">
+              <strong className="font-semibold text-slate-950">
                 {summary.bestWeek.weekLabel} ({summary.bestWeek.adherencePct}%)
               </strong>
             </span>
@@ -114,13 +114,16 @@ export function WeeklyAdherenceBarChart({
                 <span
                   className={
                     summary.trendDeltaPct > 0
-                      ? 'text-teal-700 font-medium'
+                      ? 'text-[#0d6e66] font-medium'
                       : summary.trendDeltaPct < 0
                         ? 'text-amber-700 font-medium'
                         : 'text-slate-500'
                   }
                 >
-                  {summary.trendDeltaPct > 0 ? `+${summary.trendDeltaPct}%` : `${summary.trendDeltaPct}%`} vs prior
+                  {summary.trendDeltaPct > 0
+                    ? `+${summary.trendDeltaPct}%`
+                    : `${summary.trendDeltaPct}%`}{' '}
+                  vs prior
                 </span>
               </>
             )}
@@ -131,7 +134,7 @@ export function WeeklyAdherenceBarChart({
       {summary.totalWeeks === 0 ? (
         <div
           data-testid="weekly-adherence-empty-state"
-          className="bg-slate-50 border border-dashed border-slate-200 rounded-lg px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+          className="bg-slate-50/70 border border-dashed border-slate-300/80 rounded-xl px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
           <div className="space-y-1">
             <p className="text-xs font-semibold text-slate-800">No archived weeks plotted yet</p>
@@ -143,7 +146,7 @@ export function WeeklyAdherenceBarChart({
           </div>
           <div className="text-left sm:text-right shrink-0">
             <span className="block text-[11px] text-slate-500">Current week progress</span>
-            <span className="font-mono tabular-nums text-sm font-semibold text-slate-900">
+            <span className="font-mono tabular-nums text-sm font-semibold text-slate-950">
               {currentAdherencePct}%
             </span>
             <span className="font-mono tabular-nums text-xs text-slate-500">
@@ -157,7 +160,7 @@ export function WeeklyAdherenceBarChart({
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-xs bg-teal-700 inline-block" aria-hidden="true" />
+                <span className="w-3 h-3 rounded-xs bg-[#0d6e66] inline-block" aria-hidden="true" />
                 <span className="font-medium text-slate-800">Core target met</span>
                 <span className="font-mono tabular-nums text-slate-500">
                   (&gt;= {ADHERENCE_TARGET_PCT}% or 5/7 days)
@@ -175,18 +178,18 @@ export function WeeklyAdherenceBarChart({
             </span>
           </div>
 
-          <div className="h-[230px] w-full min-w-0" data-testid="weekly-adherence-bar-chart">
+          <div className="h-[220px] w-full min-w-0" data-testid="weekly-adherence-bar-chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary.points} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="#F1F5F9" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="weekLabel"
                   tick={{
-                    fontSize: 12,
-                    fill: '#475569',
+                    fontSize: 11,
+                    fill: '#64748B',
                     fontFamily: 'JetBrains Mono, monospace',
                   }}
-                  axisLine={{ stroke: '#CBD5E1' }}
+                  axisLine={{ stroke: '#E2E8F0' }}
                   tickLine={false}
                 />
                 <YAxis
@@ -202,24 +205,24 @@ export function WeeklyAdherenceBarChart({
                   }}
                   tickFormatter={(val) => `${val}%`}
                 />
-                <Tooltip cursor={{ fill: '#F1F5F9' }} content={<AdherenceTooltip />} />
+                <Tooltip cursor={{ fill: '#F8FAFC' }} content={<AdherenceTooltip />} />
                 <ReferenceLine
                   y={ADHERENCE_TARGET_PCT}
-                  stroke="#0F766E"
+                  stroke="#0D6E66"
                   strokeDasharray="5 4"
-                  strokeOpacity={0.65}
+                  strokeOpacity={0.55}
                 />
                 <Bar
                   dataKey="adherencePct"
                   name="Adherence"
                   radius={[6, 6, 0, 0]}
-                  maxBarSize={44}
+                  maxBarSize={42}
                   isAnimationActive={false}
                 >
                   {summary.points.map((entry) => (
                     <Cell
                       key={entry.weekLabel}
-                      fill={entry.goalMet ? '#0F766E' : '#D97706'}
+                      fill={entry.goalMet ? '#0D6E66' : '#D97706'}
                     />
                   ))}
                 </Bar>

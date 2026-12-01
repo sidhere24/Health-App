@@ -119,9 +119,9 @@ export function MealSwapModal({
         ) : undefined
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
-        <span className="text-xs text-slate-600 font-medium">
-          Filter by prep difficulty ({alternatives.length} option{alternatives.length === 1 ? '' : 's'})
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-slate-50/70 border-b border-slate-900/[0.06] sticky top-0 z-10">
+        <span className="text-xs text-slate-500 font-medium">
+          Filter by difficulty ({alternatives.length} option{alternatives.length === 1 ? '' : 's'})
         </span>
         <SegmentedControl
           label="Filter swap options by difficulty"
@@ -135,7 +135,7 @@ export function MealSwapModal({
         />
       </div>
 
-      <div className="divide-y divide-slate-200">
+      <div className="divide-y divide-slate-900/[0.06]">
         {alternatives.length === 0 ? (
           <div className="p-8 text-center space-y-3">
             <p className="text-sm font-medium text-slate-800">
@@ -164,25 +164,25 @@ export function MealSwapModal({
             return (
               <div
                 key={meal.id}
-                className={`p-5 transition-colors ${isCurrent ? 'bg-teal-50/50' : 'hover:bg-slate-50'}`}
+                className={`p-5 transition-colors ${isCurrent ? 'bg-slate-50/80' : 'hover:bg-slate-50/50'}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                       <span className={DIFFICULTY_TEXT_STYLE[difficulty]}>{difficulty}</span>
-                      <span aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">{meal.prepTimeMinutes} min</span>
-                      <span aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span>{getInclusivePathwayLabel(meal.focusTag, sex)}</span>
                       {meal.batchFriendly && (
                         <>
-                          <span aria-hidden="true">·</span>
+                          <span className="text-slate-300" aria-hidden="true">·</span>
                           <span>Batch-friendly</span>
                         </>
                       )}
                       {getMealAllergens(meal, foodsById).length > 0 && (
                         <>
-                          <span aria-hidden="true">·</span>
+                          <span className="text-slate-300" aria-hidden="true">·</span>
                           <span className="text-slate-500">
                             {getMealAllergens(meal, foodsById)
                               .map((a) => allergenLabelsById[a] ?? a)
@@ -191,21 +191,21 @@ export function MealSwapModal({
                         </>
                       )}
                     </div>
-                    <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900">
+                    <h3 className="font-display text-sm sm:text-base font-semibold text-slate-950">
                       {meal.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                       {meal.hormonalBenefit}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs font-mono tabular-nums text-slate-700">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs font-mono tabular-nums text-slate-600">
                       <span>{stats.calories} kcal</span>
                       <span>{stats.proteinG}g P</span>
                       <span>{stats.carbsG}g C</span>
                       <span>{stats.fatG}g F</span>
                       <span>Zn {stats.zincMg}mg</span>
                       <span>NO3 {stats.nitratesMg}mg</span>
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-slate-950">
                         {formatCurrency(stats.costInr, locationId)}
                       </span>
                     </div>
@@ -214,11 +214,11 @@ export function MealSwapModal({
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
                     {!isCurrent && currentStats && (
                       <div className="text-xs font-mono tabular-nums text-slate-500 text-right">
-                        <span className={proteinDelta >= 0 ? 'text-teal-700' : 'text-amber-700'}>
+                        <span className={proteinDelta >= 0 ? 'text-[#0d6e66]' : 'text-amber-700'}>
                           {proteinDelta >= 0 ? `+${proteinDelta}` : proteinDelta}g P
                         </span>
                         <span className="mx-1.5 text-slate-300">·</span>
-                        <span className={costDelta <= 0 ? 'text-teal-700' : 'text-amber-700'}>
+                        <span className={costDelta <= 0 ? 'text-[#0d6e66]' : 'text-amber-700'}>
                           {costDelta >= 0
                             ? `+${formatCurrency(costDelta, locationId)}`
                             : `-${formatCurrency(Math.abs(costDelta), locationId)}`}
@@ -233,21 +233,21 @@ export function MealSwapModal({
                         onClose();
                       }}
                       disabled={isCurrent}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[36px] rounded-[10px] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         isCurrent
                           ? 'bg-slate-100 text-slate-500 cursor-default'
-                          : 'bg-teal-700 text-white hover:bg-teal-800'
+                          : 'bg-[#0d6e66] text-white hover:bg-[#0a5852]'
                       }`}
                     >
                       {isCurrent ? (
                         <>
-                          <Check className="w-4 h-4" />
+                          <Check className="w-3.5 h-3.5" />
                           <span>Selected</span>
                         </>
                       ) : (
                         <>
                           <span>Use Meal</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </>
                       )}
                     </button>

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import { DAYS_OF_WEEK, MEAL_LIBRARY } from '../src/data/hyderabadMeals';
-import { FOODS_BY_ID } from '../src/utils/nutrition';
+import { DAYS_OF_WEEK, MEAL_LIBRARY } from '../src/data/hyderabadMeals.ts';
+import { FOODS_BY_ID } from '../src/utils/nutrition.ts';
 import type { AiPlanInput, AiPlanPayload } from './types';
 
 function buildAiPlanPrompt(input: AiPlanInput): string {

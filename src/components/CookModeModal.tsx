@@ -63,7 +63,7 @@ export function CookModeModal({
       title={meal.name}
       subtitle={`Cook Mode · ${day} ${SLOT_TITLES[slot]} · ${difficulty} · ${meal.prepTimeMinutes}m`}
       titleId="cook-mode-title"
-      icon={<ChefHat className="w-3.5 h-3.5 text-teal-700 shrink-0" />}
+      icon={<ChefHat className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />}
       footer={
         <div className="flex items-center justify-between gap-3">
           <button
@@ -99,7 +99,7 @@ export function CookModeModal({
       }
     >
       {/* Step Progress Strip */}
-      <div className="px-5 pt-3 pb-2.5 bg-slate-50/80 border-b border-slate-100 space-y-2 sticky top-0 z-10">
+      <div className="px-5 pt-3 pb-2.5 bg-slate-50/70 border-b border-slate-900/[0.06] space-y-2 sticky top-0 z-10">
         <div className="flex items-center justify-between text-xs gap-2">
           <span className="font-semibold text-slate-800">
             {stepIndex === 0
@@ -110,9 +110,9 @@ export function CookModeModal({
             {summary.calories} kcal · {summary.proteinG}g P ({portionMultiplier}×)
           </span>
         </div>
-        <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
           <div
-            className="h-full bg-teal-700 rounded-full transition-all duration-200"
+            className="h-full bg-[#0d6e66] rounded-full transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -125,68 +125,70 @@ export function CookModeModal({
             <p className="text-xs sm:text-sm text-slate-500 mb-3">
               Tap each ingredient as you prep it on your counter ({portionMultiplier}× portion).
             </p>
-            {meal.ingredients.map((ing) => {
-              const food = foodsById[ing.foodId];
-              const grams = Math.round(ing.grams * portionMultiplier);
-              const checked = Boolean(checkedIngredients[ing.foodId]);
-              return (
-                <button
-                  key={ing.foodId}
-                  type="button"
-                  onClick={() =>
-                    setCheckedIngredients((prev) => ({
-                      ...prev,
-                      [ing.foodId]: !prev[ing.foodId],
-                    }))
-                  }
-                  className={`w-full text-left px-4 py-3 min-h-[52px] rounded-xl border flex items-center justify-between gap-3 transition-colors ${
-                    checked
-                      ? 'bg-teal-50/60 border-teal-200 text-slate-500'
-                      : 'bg-white border-slate-200 text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                        checked
-                          ? 'bg-teal-700 border-teal-700 text-white'
-                          : 'border-slate-300 bg-white'
-                      }`}
-                    >
-                      {checked && <Check className="w-3.5 h-3.5" />}
-                    </span>
-                    <div className="min-w-0">
+            <div className="divide-y divide-slate-900/[0.06] border border-slate-900/[0.07] rounded-xl overflow-hidden">
+              {meal.ingredients.map((ing) => {
+                const food = foodsById[ing.foodId];
+                const grams = Math.round(ing.grams * portionMultiplier);
+                const checked = Boolean(checkedIngredients[ing.foodId]);
+                return (
+                  <button
+                    key={ing.foodId}
+                    type="button"
+                    onClick={() =>
+                      setCheckedIngredients((prev) => ({
+                        ...prev,
+                        [ing.foodId]: !prev[ing.foodId],
+                      }))
+                    }
+                    className={`w-full text-left px-4 py-3 min-h-[52px] flex items-center justify-between gap-3 transition-colors ${
+                      checked
+                        ? 'bg-slate-50/80 text-slate-400'
+                        : 'bg-white text-slate-950 hover:bg-slate-50/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`block text-sm font-medium ${
-                          checked ? 'line-through text-slate-500' : 'text-slate-900'
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          checked
+                            ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
+                            : 'border-slate-300 bg-white'
                         }`}
                       >
-                        {food ? food.name : ing.foodId}
+                        {checked && <Check className="w-3.5 h-3.5" />}
                       </span>
-                      {ing.prepNote && (
-                        <span className="block text-xs text-slate-500 truncate">
-                          {ing.prepNote}
+                      <div className="min-w-0">
+                        <span
+                          className={`block text-sm font-medium ${
+                            checked ? 'line-through text-slate-400' : 'text-slate-950'
+                          }`}
+                        >
+                          {food ? food.name : ing.foodId}
                         </span>
-                      )}
+                        {ing.prepNote && (
+                          <span className="block text-xs text-slate-500 truncate">
+                            {ing.prepNote}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 shrink-0">
-                    {grams}g
-                  </span>
-                </button>
-              );
-            })}
+                    <span className="font-mono tabular-nums text-sm font-semibold text-slate-950 shrink-0">
+                      {grams}g
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <div className="py-4 space-y-4">
-            <div className="text-xs font-mono tabular-nums text-teal-700 font-semibold">
+            <div className="text-xs font-mono tabular-nums text-[#0d6e66] font-semibold">
               Instruction {stepIndex} of {meal.prepSteps.length}
             </div>
-            <p className="text-lg sm:text-xl font-medium text-slate-900 leading-relaxed">
+            <p className="text-lg sm:text-xl font-medium text-slate-950 leading-relaxed">
               {meal.prepSteps[stepIndex - 1]}
             </p>
             {isFinalStep && (
-              <div className="pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div className="pt-3 border-t border-slate-900/[0.06] text-xs sm:text-sm text-slate-600 leading-relaxed">
                 <strong className="text-slate-800">Why this meal works: </strong>
                 {meal.hormonalBenefit}
               </div>

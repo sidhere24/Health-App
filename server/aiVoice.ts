@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import { FOODS_BY_ID, MEALS_BY_ID } from '../src/utils/nutrition';
-import { normalizeVoiceResponse, type VoiceAction } from '../src/utils/aiVoice';
+import { FOODS_BY_ID, MEALS_BY_ID } from '../src/utils/nutrition.ts';
+import { normalizeVoiceResponse, type VoiceAction } from '../src/utils/aiVoice.ts';
 import type { AiPlanInput } from './types';
 
 export async function parseVoiceCommand(text: string, input: AiPlanInput): Promise<VoiceAction> {
