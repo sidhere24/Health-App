@@ -13,7 +13,9 @@ import { generateRegionalFoods } from './regionalFoods.ts';
 import { getRecipeInformation, searchRecipes } from './spoonacular.ts';
 import type { AiPlanInput, AiPlanProfile } from './types';
 import { parseCookieHeader, verifyAccessToken } from './v1/auth.ts';
+import { createRateLimiter } from './v1/rateLimit.ts';
 import { createV1Router } from './v1/router.ts';
+import { applySecurityHeaders, validateBase64UploadMagicBytes } from './v1/security.ts';
 import { type StoreMode, V1Store } from './v1/store.ts';
 import type { MacroTargets } from '../src/types/nutrition';
 import { normalizeAiLocalMealPlan, validateLocalPlanRequest } from '../src/utils/aiMealPlan.ts';
@@ -375,12 +377,8 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
   });
   const orchestrator = new AiOrchestrator({ store });
 
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    next();
-  });
+  app.use(applySecurityHeaders);
+  app.use('/api', createRateLimiter({ windowMs: 60_000, max: 300, keyPrefix: 'global_api' }));
 
   const defaultJsonParser = express.json({ limit: '512kb' });
   app.use((req, res, next) => {
@@ -618,6 +616,15 @@ export function createApp(options: CreateAppOptions = {}): { app: Express; store
     }
 
     const input = validated.data;
+    if (input.fileAttachment) {
+      const magicCheck = validateBase64UploadMagicBytes(
+        input.fileAttachment.mimeType,
+        input.fileAttachment.dataBase64
+      );
+      if (!magicCheck.ok) {
+        return res.status(400).json({ error: magicCheck.error });
+      }
+    }
     const allergenRule =
       input.profile.excludedAllergens.length > 0
         ? `STRICT ALLERGEN EXCLUSIONS: Never recommend ${input.profile.excludedAllergens.join(', ')}.`
