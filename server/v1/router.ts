@@ -688,6 +688,40 @@ export function createV1Router(store: V1Store): Router {
     return res.json({ ok: true, data: { markedCount: count } });
   });
 
+  const NotificationPrefSchema = z.object({
+    hydrationNudges: z.boolean(),
+    prepReminders: z.boolean(),
+    mealLogWindow: z.boolean(),
+    quietHoursEnabled: z.boolean(),
+    reminderHour: z.number().int().min(5).max(22),
+  });
+
+  router.get('/notifications/preferences', requireAuth, (req: AuthenticatedRequest, res) => {
+    const workspace = store.getWorkspace(req.auth!.sub);
+    const prefs = workspace.notificationPreferences ?? {
+      hydrationNudges: true,
+      prepReminders: true,
+      mealLogWindow: true,
+      quietHoursEnabled: true,
+      reminderHour: 9,
+    };
+    return res.json({ ok: true, data: { preferences: prefs } });
+  });
+
+  router.put('/notifications/preferences', requireAuth, writeRateLimit, (req: AuthenticatedRequest, res) => {
+    const parsed = NotificationPrefSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        ok: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid notification preferences.' },
+      });
+    }
+    const updated = store.updateWorkspace(req.auth!.sub, {
+      notificationPreferences: parsed.data,
+    });
+    return res.json({ ok: true, data: { preferences: updated.notificationPreferences } });
+  });
+
   router.get('/subscription', requireAuth, (req: AuthenticatedRequest, res) => {
     const current = store.getSubscription(req.auth!.sub);
     return res.json({

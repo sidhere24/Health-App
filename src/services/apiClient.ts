@@ -219,6 +219,35 @@ export const v1Api = {
     );
   },
 
+  getNotificationPreferences(token: string) {
+    return apiRequest<{
+      preferences: {
+        hydrationNudges: boolean;
+        prepReminders: boolean;
+        mealLogWindow: boolean;
+        quietHoursEnabled: boolean;
+        reminderHour: number;
+      };
+    }>('/api/v1/notifications/preferences', {}, token);
+  },
+
+  updateNotificationPreferences(
+    token: string,
+    preferences: {
+      hydrationNudges: boolean;
+      prepReminders: boolean;
+      mealLogWindow: boolean;
+      quietHoursEnabled: boolean;
+      reminderHour: number;
+    }
+  ) {
+    return apiRequest<{ preferences: typeof preferences }>(
+      '/api/v1/notifications/preferences',
+      { method: 'PUT', body: JSON.stringify(preferences) },
+      token
+    );
+  },
+
   getSubscription(token: string) {
     return apiRequest<{
       subscription: ServerSubscription;

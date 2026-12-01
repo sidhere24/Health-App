@@ -16,6 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { REGIONS } from '../data/regions';
+import { buildBiomarkerTrendSeries } from '../../packages/domain/src/biomarkers';
 import type {
   LabAiInsightReport,
   LabFileAttachment,
@@ -83,6 +84,17 @@ export function LabInsightsView({
   const baselineTests = useMemo(
     () => getRecommendedLabPanel(profile, symptomsOrGoals),
     [profile, symptomsOrGoals]
+  );
+
+  const biomarkerTrends = useMemo(
+    () =>
+      buildBiomarkerTrendSeries(
+        labHistory.map((entry) => ({
+          analyzedAt: entry.analyzedAt,
+          markers: entry.report.extractedMarkers ?? [],
+        }))
+      ),
+    [labHistory]
   );
 
   const displayedTests =
@@ -748,6 +760,60 @@ export function LabInsightsView({
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {/* Normalized Longitudinal Biomarker Trends */}
+      {biomarkerTrends.length > 0 && (
+        <section
+          aria-label="Longitudinal Biomarker Trends"
+          className="hp-card p-5 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-sm sm:text-base font-semibold text-slate-950">
+                Normalized Biomarker Trends (SI ↔ US Units)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Historical lab markers converted into canonical reference units for educational wellness review.
+              </p>
+            </div>
+            <span className="badge badge-outline badge-xs font-mono">Non-Diagnostic</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {biomarkerTrends.map((series) => {
+              const latest = series.points[series.points.length - 1];
+              const earliest = series.points[0];
+              const delta =
+                series.points.length > 1
+                  ? Math.round((latest.value - earliest.value) * 10) / 10
+                  : null;
+              return (
+                <div
+                  key={series.key}
+                  className="rounded-xl border border-slate-900/[0.08] bg-slate-50/70 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-950">{series.label}</span>
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#174d3b]">
+                      {latest.value} {series.unit}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span>
+                      Ref band: {series.optimalMin}–{series.optimalMax} {series.unit}
+                    </span>
+                    {delta !== null && (
+                      <span className="font-mono">
+                        {delta > 0 ? `+${delta}` : delta} {series.unit} over {series.points.length} tests
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 

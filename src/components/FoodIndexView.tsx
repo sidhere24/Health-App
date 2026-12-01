@@ -1,6 +1,7 @@
 import { type FormEvent, useMemo, useState } from 'react';
 import { ExternalLink, Link2, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
 import { REGIONS } from '../data/regions';
+import { findSmartFoodSubstitutions } from '../../packages/nutrition-engine/src/substitutions';
 import type {
   AffiliateLinkConfig,
   BiologicalSex,
@@ -64,6 +65,7 @@ export function FoodIndexView({
   const [sqHasSearched, setSqHasSearched] = useState(false);
   const [addingId, setAddingId] = useState<number | null>(null);
   const [addNote, setAddNote] = useState('');
+  const [expandedSwapFoodId, setExpandedSwapFoodId] = useState<string | null>(null);
 
   const region = REGIONS[locationId] ?? REGIONS.hyderabad;
 
@@ -423,6 +425,16 @@ export function FoodIndexView({
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
+                        onClick={() =>
+                          setExpandedSwapFoodId((prev) => (prev === food.id ? null : food.id))
+                        }
+                        className="hp-btn-secondary px-3 text-xs lg:min-h-[34px]"
+                      >
+                        <span>{expandedSwapFoodId === food.id ? 'Hide Swaps' : 'Smart Swaps'}</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => onOpenAffiliateModal(food.id)}
                         className="hp-btn-secondary px-3 text-xs lg:min-h-[34px]"
                       >
@@ -443,6 +455,30 @@ export function FoodIndexView({
                       )}
                     </div>
                   </div>
+
+                  {expandedSwapFoodId === food.id && (
+                    <div className="mt-2 pt-2.5 border-t border-slate-900/[0.06] space-y-1.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Equivalent Substitutions (per 100g of {food.name})
+                      </span>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {findSmartFoodSubstitutions(food, foods, { maxResults: 3 }).map((sub) => (
+                          <div
+                            key={sub.food.id}
+                            className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs"
+                          >
+                            <span className="font-medium text-slate-900 truncate">
+                              {sub.food.name}{' '}
+                              <span className="text-slate-500 font-normal">({sub.reason})</span>
+                            </span>
+                            <span className="font-mono font-semibold text-[#174d3b] shrink-0">
+                              ~{sub.equivalentGrams}g
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </article>
             );

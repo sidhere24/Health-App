@@ -319,7 +319,9 @@ export function GroceryListView({
             {formatCurrency(summary.totalWeeklyCostInr, locationId)}
           </p>
           <p className="text-xs font-mono tabular-nums text-slate-500 mt-1">
-            Remaining: {formatCurrency(remainingCost, locationId)}
+            To buy: {formatCurrency(remainingCost, locationId)}
+            {checkedCount > 0 &&
+              ` (${formatCurrency(Math.max(0, summary.totalWeeklyCostInr - remainingCost), locationId)} stocked)`}
           </p>
         </div>
 

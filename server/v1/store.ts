@@ -94,10 +94,19 @@ export interface StoredAuditLog {
   createdAt: string;
 }
 
+export interface StoredNotificationPreferences {
+  hydrationNudges: boolean;
+  prepReminders: boolean;
+  mealLogWindow: boolean;
+  quietHoursEnabled: boolean;
+  reminderHour: number;
+}
+
 export interface UserWorkspaceSnapshot {
   profile: Record<string, unknown> | null;
   plan: Record<string, unknown> | null;
   groceries: Record<string, unknown> | null;
+  notificationPreferences?: StoredNotificationPreferences;
   labHistory: unknown[];
   customFoods: unknown[];
   customMeals: unknown[];

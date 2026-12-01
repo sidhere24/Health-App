@@ -1,4 +1,5 @@
-import { Bell, CheckCheck, Droplets, Sparkles, Utensils } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, CheckCheck, Clock, Droplets, Sparkles, Utensils } from 'lucide-react';
 import type { AuthUserSummary, ServerNotification } from '../../services/apiClient';
 import type { DayOfWeek } from '../../types/nutrition';
 
@@ -28,6 +29,16 @@ export function NotificationsView({
   onJumpToWeekly,
 }: NotificationsViewProps) {
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const [prefs, setPrefs] = useState({
+    hydrationNudges: true,
+    prepReminders: true,
+    mealLogWindow: true,
+    quietHoursEnabled: true,
+  });
+
+  const togglePref = (key: keyof typeof prefs) => {
+    setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -168,6 +179,41 @@ export function NotificationsView({
             ))}
           </div>
         )}
+      </section>
+
+      {/* Quiet Hours & Scheduled Reminder Controls */}
+      <section className="card bg-base-200 border border-base-content/10 shadow-xs">
+        <div className="card-body p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-primary" />
+            <h3 className="font-display text-sm sm:text-base font-bold">
+              Reminder Schedule &amp; Quiet Hours
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(
+              [
+                { key: 'hydrationNudges', label: 'Hydration Window Nudges' },
+                { key: 'prepReminders', label: 'Sun / Wed Batch Prep Alerts' },
+                { key: 'mealLogWindow', label: 'Evening Meal Log Check-in' },
+                { key: 'quietHoursEnabled', label: 'Respect Night Quiet Hours (22:00–07:00)' },
+              ] as const
+            ).map((item) => (
+              <label
+                key={item.key}
+                className="flex items-center justify-between gap-2 rounded-xl bg-base-100 border border-base-content/10 px-3.5 py-2.5 cursor-pointer"
+              >
+                <span className="text-xs font-medium text-base-content">{item.label}</span>
+                <input
+                  type="checkbox"
+                  checked={prefs[item.key]}
+                  onChange={() => togglePref(item.key)}
+                  className="toggle toggle-primary toggle-sm"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );
