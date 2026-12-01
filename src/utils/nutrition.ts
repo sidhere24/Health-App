@@ -52,9 +52,15 @@ export function getLocalizedFoods(
   customFoods: WholeFood[] = [],
   fetchedRegionalFoods: WholeFood[] = []
 ): WholeFood[] {
-  // Global regions (USA, UK, ...) use Spoonacular-generated foods fetched from
-  // /api/regional-foods/:regionId when available, then HYDERABAD_FOODS as fallback.
-  const base = fetchedRegionalFoods.length > 0 ? fetchedRegionalFoods : HYDERABAD_FOODS;
+  // Global regions (USA, UK, ...) augment the base food catalog with Spoonacular
+  // foods fetched from /api/regional-foods/:regionId while keeping base IDs intact.
+  const seenIds = new Set<string>();
+  const base: WholeFood[] = [];
+  for (const food of [...fetchedRegionalFoods, ...HYDERABAD_FOODS]) {
+    if (seenIds.has(food.id)) continue;
+    seenIds.add(food.id);
+    base.push(food);
+  }
   const baseLocalized = base.map((food) => localizeWholeFood(food, locationId));
   return [...customFoods, ...baseLocalized];
 }

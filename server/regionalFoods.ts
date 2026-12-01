@@ -1,4 +1,4 @@
-import { spooncastApiKey, cachedGet } from './spoonacular.ts';
+import { getSpoonacularApiKey, cachedGet } from './spoonacular';
 import type { HormonalPathway, LocationId, MarketChannel, WholeFood } from '../src/types/nutrition';
 
 // Spoonacular returns prices in US Cents; converting to INR-normalized prices so
@@ -112,7 +112,7 @@ function pickPathway(name: string, aisle: string | undefined): HormonalPathway {
 }
 
 async function spoonSearch(regionId: string, query: string): Promise<SpoonIngredientSearchResponse | null> {
-  const key = spooncastApiKey;
+  const key = getSpoonacularApiKey();
   if (!key) return null;
   try {
     return await cachedGet<SpoonIngredientSearchResponse>(
@@ -134,7 +134,7 @@ async function spoonSearch(regionId: string, query: string): Promise<SpoonIngred
 }
 
 async function spoonInfo(id: number): Promise<SpoonIngredientInfo | null> {
-  const key = spooncastApiKey;
+  const key = getSpoonacularApiKey();
   if (!key) return null;
   try {
     return await cachedGet<SpoonIngredientInfo>(`spoon_info:${id}`, 24 * 60 * 60 * 1000, async () => {
@@ -153,7 +153,7 @@ async function spoonInfo(id: number): Promise<SpoonIngredientInfo | null> {
 
 export async function generateRegionalFoods(regionId: string): Promise<WholeFood[]> {
   const queries = REGION_FOOD_QUERIES[regionId];
-  if (!queries || !spooncastApiKey) return [];
+  if (!queries || !getSpoonacularApiKey()) return [];
 
   const seenIds = new Set<string>();
   const seenNames = new Set<string>();

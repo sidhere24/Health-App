@@ -11,13 +11,15 @@ import { LegalComplianceModal } from './components/LegalComplianceModal';
 import { MealSwapModal } from './components/MealSwapModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { OnboardingBanner } from './components/OnboardingBanner';
+import { OnboardingWizard } from './components/OnboardingWizard';
 import { type ActiveTab, SidebarNav } from './components/SidebarNav';
 import { TopBar } from './components/TopBar';
 import { WeeklyPrepView, type WeeklySection } from './components/WeeklyPrepView';
 import { BATCH_PREP_TASKS, DEFAULT_PROFILE, DEFAULT_WEEK_PLAN, MEAL_LIBRARY } from './data/hyderabadMeals';
+import { REGIONAL_FOODS } from './data/regionalFoods';
 import { REGIONS } from './data/regions';
 import type {
+  ActivityLevel,
   AffiliateLinkConfig,
   AiLocalMealPlan,
   AllergenId,
@@ -25,11 +27,13 @@ import type {
   ConsumedState,
   DayOfWeek,
   DietPreference,
+  GoalMode,
   HydrationState,
   LabAiInsightReport,
   LocationId,
   MealDifficulty,
   MealSlot,
+  MealTemplate,
   NextWeekStrategy,
   PortionMultipliers,
   TextSizeMode,
@@ -56,9 +60,11 @@ import {
   getCurrentDayOfWeek,
   getLocalizedFoods,
   getLocalizedFoodsById,
+  getMealsByLocation,
   MEALS_BY_ID,
   scalePortionsToTarget,
 } from './utils/nutrition';
+import { getShareFromUrl } from './utils/sharing';
 
 const STORAGE_KEY = 'hydraprep_state_v1';
 
@@ -74,6 +80,7 @@ interface PersistedState {
   pantryChecked: Record<string, boolean>;
   selectedDay: DayOfWeek;
   customFoods: WholeFood[];
+  customMeals: MealTemplate[];
   affiliateConfig: AffiliateLinkConfig;
   onboardingComplete: boolean;
   weekHistory: WeeklyArchiveEntry[];
@@ -130,6 +137,7 @@ function loadInitialState(): PersistedState {
     pantryChecked: {},
     selectedDay: getCurrentDayOfWeek(),
     customFoods: [],
+    customMeals: [],
     affiliateConfig: DEFAULT_AFFILIATE_CONFIG,
     onboardingComplete: false,
     weekHistory: [],
@@ -142,6 +150,17 @@ function loadInitialState(): PersistedState {
   if (typeof window === 'undefined') return defaults;
 
   try {
+    const shared = getShareFromUrl();
+    if (shared) {
+      return {
+        ...defaults,
+        weekPlan: shared.weekPlan,
+        multipliers: shared.multipliers,
+        consumed: shared.consumed ?? defaults.consumed,
+        onboardingComplete: true,
+      };
+    }
+
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
@@ -215,6 +234,7 @@ function loadInitialState(): PersistedState {
       pantryChecked: parsed.pantryChecked ?? {},
       selectedDay: parsed.selectedDay ?? defaults.selectedDay,
       customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
+      customMeals: Array.isArray(parsed.customMeals) ? parsed.customMeals : [],
       affiliateConfig: {
         storePlatform:
           parsed.affiliateConfig?.storePlatform ??
@@ -236,6 +256,8 @@ function loadInitialState(): PersistedState {
 
 export default function App() {
   const [state, setState] = useState<PersistedState>(loadInitialState);
+  const [regionalFoods, setRegionalFoods] = useState<WholeFood[]>([]);
+  const [skipNote, setSkipNote] = useState('');
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [weeklySection, setWeeklySection] = useState<WeeklySection>('next_week');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -276,6 +298,28 @@ export default function App() {
     }
   }, [state]);
 
+  useEffect(() => {
+    const locationId = state.profile.locationId;
+    const staticFallback = REGIONAL_FOODS[locationId] ?? [];
+    if (locationId !== 'usa' && locationId !== 'uk') {
+      setRegionalFoods([]);
+      return;
+    }
+    setRegionalFoods(staticFallback);
+    let cancelled = false;
+    fetch(`/api/regional-foods/${locationId}`)
+      .then((res) => (res.ok ? res.json() : staticFallback))
+      .then((foods: unknown) => {
+        if (!cancelled && Array.isArray(foods) && foods.length > 0) {
+          setRegionalFoods(foods as WholeFood[]);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [state.profile.locationId]);
+
   const targets = useMemo(() => calculateBiometricTargets(state.profile), [state.profile]);
   const hydrationTarget = useMemo(
     () => calculateHydrationTargetGlasses(state.profile.weightKg, state.profile.activity),
@@ -296,32 +340,49 @@ export default function App() {
   );
 
   const localizedFoods = useMemo(
-    () => getLocalizedFoods(state.profile.locationId, effectiveCustomFoods),
-    [state.profile.locationId, effectiveCustomFoods]
+    () => getLocalizedFoods(state.profile.locationId, effectiveCustomFoods, regionalFoods),
+    [state.profile.locationId, effectiveCustomFoods, regionalFoods]
   );
 
   const localizedFoodsById = useMemo(
-    () => getLocalizedFoodsById(state.profile.locationId, effectiveCustomFoods),
-    [state.profile.locationId, effectiveCustomFoods]
+    () => getLocalizedFoodsById(state.profile.locationId, effectiveCustomFoods, regionalFoods),
+    [state.profile.locationId, effectiveCustomFoods, regionalFoods]
   );
 
-  const activeMealLibrary = useMemo(
-    () =>
-      state.isAiPlanActive && materializedAi
-        ? [...materializedAi.meals, ...MEAL_LIBRARY]
-        : MEAL_LIBRARY,
-    [state.isAiPlanActive, materializedAi]
+  const locationMeals = useMemo(
+    () => getMealsByLocation(state.profile.locationId),
+    [state.profile.locationId]
   );
+
+  const activeMealLibrary = useMemo(() => {
+    const base =
+      locationMeals === MEAL_LIBRARY
+        ? MEAL_LIBRARY
+        : [...locationMeals, ...MEAL_LIBRARY];
+    const extra = [
+      ...(state.isAiPlanActive && materializedAi ? materializedAi.meals : []),
+      ...state.customMeals,
+    ];
+    const seen = new Set<string>();
+    const combined: MealTemplate[] = [];
+    for (const meal of [...extra, ...base]) {
+      if (seen.has(meal.id)) continue;
+      seen.add(meal.id);
+      combined.push(meal);
+    }
+    return combined;
+  }, [locationMeals, state.isAiPlanActive, materializedAi, state.customMeals]);
 
   const activeMealsById = useMemo(
-    () =>
-      state.isAiPlanActive && materializedAi
-        ? {
-            ...MEALS_BY_ID,
-            ...Object.fromEntries(materializedAi.meals.map((m) => [m.id, m])),
-          }
-        : MEALS_BY_ID,
-    [state.isAiPlanActive, materializedAi]
+    () => ({
+      ...MEALS_BY_ID,
+      ...Object.fromEntries(locationMeals.map((m) => [m.id, m])),
+      ...Object.fromEntries(state.customMeals.map((m) => [m.id, m])),
+      ...(state.isAiPlanActive && materializedAi
+        ? Object.fromEntries(materializedAi.meals.map((m) => [m.id, m]))
+        : {}),
+    }),
+    [locationMeals, state.customMeals, state.isAiPlanActive, materializedAi]
   );
 
   const activeBatchTasks = useMemo(
@@ -367,8 +428,12 @@ export default function App() {
     sex: BiologicalSex;
     age: number;
     weightKg: number;
+    heightCm: number;
     locationId: LocationId;
     diet: DietPreference;
+    goal: GoalMode;
+    activity: ActivityLevel;
+    dailyBudgetInr: number;
   }) => {
     const nextRegion = REGIONS[next.locationId] ?? REGIONS.hyderabad;
     const nextProfile: UserProfile = {
@@ -376,12 +441,19 @@ export default function App() {
       sex: next.sex,
       age: next.age,
       weightKg: next.weightKg,
+      heightCm: next.heightCm,
       locationId: next.locationId,
       diet: next.diet,
-      dailyBudgetInr: nextRegion.defaultDailyBudget,
+      goal: next.goal,
+      activity: next.activity,
+      dailyBudgetInr: next.dailyBudgetInr ?? nextRegion.defaultDailyBudget,
     };
     const nextTargets = calculateBiometricTargets(nextProfile);
-    const nextFoodsById = getLocalizedFoodsById(next.locationId, state.customFoods);
+    const nextFoodsById = getLocalizedFoodsById(
+      next.locationId,
+      state.customFoods,
+      REGIONAL_FOODS[next.locationId] ?? []
+    );
     const nextPlan =
       next.diet === 'non-veg'
         ? DEFAULT_WEEK_PLAN
@@ -400,7 +472,23 @@ export default function App() {
         affiliateTag: DEFAULT_AMAZON_PARTNER_TAG,
       },
     }));
+    setSkipNote('');
     showToast(`Plan personalized for ${nextRegion.shortLabel} (${nextTargets.calories} kcal/day)`);
+  };
+
+  const handleAddMealToPlan = (meal: MealTemplate, slot: MealSlot) => {
+    setState((prev) => ({
+      ...prev,
+      customMeals: [meal, ...prev.customMeals.filter((m) => m.id !== meal.id)],
+      weekPlan: {
+        ...prev.weekPlan,
+        [prev.selectedDay]: {
+          ...prev.weekPlan[prev.selectedDay],
+          [slot]: meal.id,
+        },
+      },
+    }));
+    showToast(`Added "${meal.name}" to ${state.selectedDay} ${SLOT_LABELS[slot]}`);
   };
 
   const handleStartNewWeek = () => {
@@ -898,6 +986,7 @@ export default function App() {
       pantryChecked: {},
       selectedDay: getCurrentDayOfWeek(),
       customFoods: prev.customFoods,
+      customMeals: prev.customMeals,
       onboardingComplete: prev.onboardingComplete,
       weekHistory: prev.weekHistory,
       aiLocalPlan: prev.aiLocalPlan,
@@ -1063,13 +1152,26 @@ export default function App() {
               }}
               onboardingSlot={
                 !state.onboardingComplete ? (
-                  <OnboardingBanner
+                  <OnboardingWizard
                     profile={state.profile}
                     onApplyOnboarding={handleApplyOnboarding}
-                    onDismiss={() =>
-                      setState((prev) => ({ ...prev, onboardingComplete: true }))
-                    }
+                    onSkip={() => {
+                      setState((prev) => ({ ...prev, onboardingComplete: true }));
+                      const symbol = REGIONS[state.profile.locationId]?.currencySymbol ?? '₹';
+                      setSkipNote(
+                        `Using default targets (${symbol}${state.profile.dailyBudgetInr}/day) — customize anytime in your Profile.`
+                      );
+                      window.setTimeout(() => setSkipNote(''), 5000);
+                    }}
                   />
+                ) : skipNote ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-3 text-xs sm:text-sm text-teal-800"
+                  >
+                    {skipNote}
+                  </div>
                 ) : undefined
               }
             />
@@ -1162,6 +1264,7 @@ export default function App() {
               onOpenAddFoodModal={() => setCustomFoodModalOpen(true)}
               onOpenAffiliateModal={handleOpenAffiliateModal}
               onDeleteCustomFood={handleDeleteCustomFood}
+              onAddMealToPlan={handleAddMealToPlan}
             />
           )}
         </main>

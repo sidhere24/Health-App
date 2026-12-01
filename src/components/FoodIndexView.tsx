@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ExternalLink, Link2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { type FormEvent, useMemo, useState } from 'react';
+import { ExternalLink, Link2, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
 import { REGIONS } from '../data/regions';
 import type {
   AffiliateLinkConfig,
@@ -7,10 +7,14 @@ import type {
   HormonalPathway,
   LocationId,
   MarketChannel,
+  MealSlot,
+  MealTemplate,
   WholeFood,
 } from '../types/nutrition';
+import type { SpoonacularSearchResult } from '../types/spoonacular';
 import { buildIngredientPurchaseLink } from '../utils/links';
 import { filterWholeFoods, formatCurrency, getInclusivePathwayLabel } from '../utils/nutrition';
+import { recipeToMeal, type SpoonCharacterRecipeInfo } from '../utils/recipeImport';
 
 interface FoodIndexViewProps {
   locationId: LocationId;
@@ -20,6 +24,7 @@ interface FoodIndexViewProps {
   onOpenAddFoodModal: () => void;
   onOpenAffiliateModal: (focusFoodId?: string) => void;
   onDeleteCustomFood: (foodId: string) => void;
+  onAddMealToPlan?: (meal: MealTemplate, slot: MealSlot) => void;
 }
 
 const PATHWAYS: Array<HormonalPathway | 'all'> = [
@@ -46,10 +51,19 @@ export function FoodIndexView({
   onOpenAddFoodModal,
   onOpenAffiliateModal,
   onDeleteCustomFood,
+  onAddMealToPlan,
 }: FoodIndexViewProps) {
   const [query, setQuery] = useState('');
   const [pathway, setPathway] = useState<HormonalPathway | 'all'>('all');
   const [market, setMarket] = useState<MarketChannel | 'all'>('all');
+
+  const [sqQuery, setSqQuery] = useState('');
+  const [sqResults, setSqResults] = useState<SpoonacularSearchResult[]>([]);
+  const [sqLoading, setSqLoading] = useState(false);
+  const [sqError, setSqError] = useState<string | null>(null);
+  const [sqHasSearched, setSqHasSearched] = useState(false);
+  const [addingId, setAddingId] = useState<number | null>(null);
+  const [addNote, setAddNote] = useState('');
 
   const region = REGIONS[locationId] ?? REGIONS.hyderabad;
 
@@ -57,6 +71,65 @@ export function FoodIndexView({
     () => filterWholeFoods(foods, query, pathway, market),
     [foods, query, pathway, market]
   );
+
+  const handleSqSearch = async (e: FormEvent) => {
+    e.preventDefault();
+    const q = sqQuery.trim();
+    if (!q) {
+      setSqResults([]);
+      setSqError(null);
+      setSqHasSearched(false);
+      return;
+    }
+    setSqLoading(true);
+    setSqError(null);
+    setSqHasSearched(true);
+    try {
+      const res = await fetch(`/api/spoonacular/search?query=${encodeURIComponent(q)}&number=12`);
+      const data = (await res.json().catch(() => ({}))) as {
+        results?: SpoonacularSearchResult[];
+        error?: string;
+      };
+      if (!res.ok) {
+        setSqError(data.error ?? 'Recipe search failed — check your connection or try a different query.');
+        setSqResults([]);
+        return;
+      }
+      setSqResults(Array.isArray(data.results) ? data.results : []);
+    } catch {
+      setSqError('Search failed — check your connection or try again.');
+      setSqResults([]);
+    } finally {
+      setSqLoading(false);
+    }
+  };
+
+  const handleImportRecipe = async (r: SpoonacularSearchResult) => {
+    setAddingId(r.id);
+    setAddNote('Loading recipe…');
+    try {
+      const res = await fetch(`/api/spoonacular/recipe/${r.id}/information`);
+      const data = (await res.json().catch(() => ({}))) as SpoonCharacterRecipeInfo & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setAddNote(data.error ?? 'Recipe load failed — try again.');
+        return;
+      }
+      const meal = recipeToMeal(data, 'lunch');
+      if (!meal) {
+        setAddNote('No matching whole-food ingredients found for this recipe.');
+        return;
+      }
+      onAddMealToPlan?.(meal, 'lunch');
+      setAddNote(`Added "${meal.name}" to your Lunch plan.`);
+      window.setTimeout(() => setAddNote(''), 4000);
+    } catch {
+      setAddNote('Recipe load failed — try again.');
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -145,6 +218,91 @@ export function FoodIndexView({
           })}
         </div>
       </div>
+
+      {/* Spoonacular Recipe Search (Free Tier) */}
+      <form
+        className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3"
+        onSubmit={handleSqSearch}
+      >
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={sqQuery}
+              onChange={(e) => setSqQuery(e.target.value)}
+              placeholder="Search Spoonacular recipes (e.g. 'egg bowl', 'grilled salmon', 'chickpea salad')..."
+              aria-label="Search Spoonacular recipes"
+              className="w-full pl-9 pr-3 py-2 min-h-[44px] text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={sqLoading}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <UtensilsCrossed className="w-3.5 h-3.5" />
+            <span>{sqLoading ? 'Searching…' : 'Search Recipes'}</span>
+          </button>
+        </div>
+        <p className="text-xs text-slate-500">
+          Spoonacular database search (proxied by the server). Import matching recipes directly into your plan or open them on Spoonacular.
+        </p>
+        {addNote && (
+          <p role="status" aria-live="polite" className="text-xs font-medium text-teal-700">
+            {addNote}
+          </p>
+        )}
+        {sqError && (
+          <p role="alert" className="text-xs text-red-700">
+            {sqError}
+          </p>
+        )}
+        {!sqLoading && !sqError && sqHasSearched && sqResults.length === 0 && (
+          <p className="text-xs text-slate-500">
+            No Spoonacular recipes found for "{sqQuery.trim()}". Try different words.
+          </p>
+        )}
+        {sqResults.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+            {sqResults.map((r) => (
+              <div
+                key={r.id}
+                className="border border-slate-200 rounded-lg p-3.5 flex flex-col justify-between gap-3 hover:border-teal-200 transition-colors"
+              >
+                <div>
+                  <a
+                    href={`https://spoonacular.com/recipes/${r.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start gap-1.5 font-medium text-slate-900 hover:text-teal-800 text-sm leading-snug"
+                  >
+                    <span>{r.title}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+                  </a>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {r.readyInMinutes ? `${r.readyInMinutes} min` : 'Quick prep'}
+                    {r.servings ? ` · ${r.servings} servings` : ''}
+                    {r.nutrition?.calories ? ` · ${r.nutrition.calories} kcal` : ''}
+                    {r.nutrition?.protein ? ` · ${r.nutrition.protein}g P` : ''}
+                  </p>
+                </div>
+                {onAddMealToPlan && (
+                  <button
+                    type="button"
+                    onClick={() => void handleImportRecipe(r)}
+                    disabled={addingId === r.id}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{addingId === r.id ? 'Adding…' : 'Add to Lunch Plan'}</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </form>
 
       {/* Results Count */}
       <div className="flex items-center justify-between text-xs text-slate-500">

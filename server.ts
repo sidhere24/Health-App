@@ -4,6 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { identifyFromPhoto } from './server/aiPhoto';
+import { generateAiPlan } from './server/aiPlanner';
+import { parseVoiceCommand } from './server/aiVoice';
+import { generateRegionalFoods } from './server/regionalFoods';
+import { getRecipeInformation, searchRecipes } from './server/spoonacular';
+import type { AiPlanInput, AiPlanProfile } from './server/types';
+import type { MacroTargets } from './src/types/nutrition';
 import { normalizeAiLocalMealPlan, validateLocalPlanRequest } from './src/utils/aiMealPlan';
 import { normalizeLabAiReport, validateLabInsightRequest } from './src/utils/labInsights';
 
@@ -359,14 +366,112 @@ async function startServer() {
   const app = express();
   const defaultJsonParser = express.json({ limit: '256kb' });
   app.use((req, res, next) => {
-    if (req.path === '/api/ai/lab-insights') {
+    if (req.path === '/api/ai/lab-insights' || req.path === '/api/ai/identify') {
       return next();
     }
     return defaultJsonParser(req, res, next);
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok' });
+    res.json({ ok: true, status: 'ok' });
+  });
+
+  app.get('/api/spoonacular/search', async (req, res) => {
+    try {
+      const query = typeof req.query.query === 'string' ? req.query.query : '';
+      const number = Number(req.query.number);
+      const data = await searchRecipes({
+        query,
+        number: Number.isFinite(number) && number > 0 ? number : 20,
+      });
+      return res.json(data);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not configured/i.test(message)) {
+        return res.status(503).json({ error: 'Spoonacular API key is not configured on this server.' });
+      }
+      if (/required/i.test(message)) {
+        return res.status(400).json({ error: message });
+      }
+      console.error('[spoonacular/search] failed:', message);
+      return res.status(500).json({ error: 'Spoonacular search failed' });
+    }
+  });
+
+  app.get('/api/spoonacular/recipe/:id/information', async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isFinite(id)) {
+        return res.status(400).json({ error: 'Invalid recipe id' });
+      }
+      const info = await getRecipeInformation(id);
+      return res.json(info);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not configured/i.test(message)) {
+        return res.status(503).json({ error: 'Spoonacular API key is not configured on this server.' });
+      }
+      console.error('[spoonacular/recipe] failed:', message);
+      return res.status(500).json({ error: 'Recipe information failed' });
+    }
+  });
+
+  app.get('/api/regional-foods/:regionId', async (req, res) => {
+    try {
+      const foods = await generateRegionalFoods(String(req.params.regionId));
+      return res.json(foods);
+    } catch (error) {
+      console.error('[regional-foods] failed:', error);
+      return res.status(500).json({ error: 'Regional foods failed' });
+    }
+  });
+
+  app.post('/api/ai/plan', async (req, res) => {
+    try {
+      const plan = await generateAiPlan(req.body as AiPlanInput);
+      return res.json(plan);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not configured/i.test(message)) {
+        return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
+      }
+      console.error('[ai/plan] failed:', message);
+      return res.status(500).json({ error: 'AI plan generation failed' });
+    }
+  });
+
+  app.post('/api/ai/voice', async (req, res) => {
+    try {
+      const { text, profile, targets } = req.body as {
+        text: string;
+        profile: AiPlanProfile;
+        targets: MacroTargets;
+      };
+      const action = await parseVoiceCommand(text, { profile, targets });
+      return res.json(action);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not configured/i.test(message)) {
+        return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
+      }
+      console.error('[ai/voice] failed:', message);
+      return res.status(500).json({ error: 'Voice parse failed' });
+    }
+  });
+
+  app.post('/api/ai/identify', express.json({ limit: '6mb' }), async (req, res) => {
+    try {
+      const { image } = req.body as { image: string };
+      const result = await identifyFromPhoto(image);
+      return res.json(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/not configured/i.test(message)) {
+        return res.status(503).json({ error: 'Gemini API key is not configured on this server.' });
+      }
+      console.error('[ai/identify] failed:', message);
+      return res.status(500).json({ error: 'Photo identify failed' });
+    }
   });
 
   app.post('/api/ai/local-meal-plan', async (req, res) => {

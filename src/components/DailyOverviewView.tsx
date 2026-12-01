@@ -52,6 +52,7 @@ import {
   MEAL_DIFFICULTIES,
   MEALS_BY_ID,
 } from '../utils/nutrition';
+import { SocialShareBar } from './SocialShareBar';
 import { WeeklyAdherenceBarChart } from './WeeklyAdherenceBarChart';
 import { WeeklyMacroTrendChart } from './WeeklyMacroTrendChart';
 
@@ -1111,6 +1112,17 @@ export function DailyOverviewView({
               currentAdherencePct={consistency.adherencePct}
               currentLoggedMeals={consistency.loggedMealsCount}
               currentTotalMeals={consistency.totalMealsCount}
+            />
+
+            {/* WhatsApp & Shareable Plan Bar */}
+            <SocialShareBar
+              weekPlan={weekPlan}
+              selectedDay={selectedDay}
+              multipliers={multipliers}
+              consumed={consumed}
+              targets={targets}
+              foodsById={foodsById}
+              mealsById={mealsById}
             />
           </div>
         )}

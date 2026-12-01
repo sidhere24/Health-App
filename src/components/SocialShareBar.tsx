@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Copy, Share2 } from 'lucide-react';
+import { Copy, Link2, Share2 } from 'lucide-react';
 import type {
   ConsumedState,
   DayOfWeek,
@@ -9,6 +9,7 @@ import type {
   WeekPlan,
   WholeFood,
 } from '../types/nutrition';
+import { encodeShare } from '../utils/sharing';
 import { computeSocialProfileMetrics, formatWhatsAppPlanText, formatWhatsAppStatus } from '../utils/social';
 import { MEALS_BY_ID } from '../utils/nutrition';
 
@@ -23,8 +24,8 @@ interface SocialShareBarProps {
 }
 
 /**
- * WhatsApp-style social bar: one-line status + full plan text, both copied to
- * the clipboard. Social metrics are computed client-side from the week plan.
+ * WhatsApp-style social bar: one-line status, full plan text, and shareable URL hash,
+ * all computed client-side from the active week plan.
  */
 export function SocialShareBar({
   weekPlan,
@@ -55,14 +56,29 @@ export function SocialShareBar({
     }
   };
 
+  const handleCopyShareLink = () => {
+    const hash = encodeShare({ weekPlan, multipliers, consumed });
+    const baseUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : '';
+    void copyTo(`${baseUrl}#${hash}`, 'Shareable plan link copied — anyone opening it loads this plan!');
+  };
+
   return (
-    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 sm:px-5 py-3" data-testid="social-share-bar">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-        <h4 className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5">
-          <Share2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-          Share your plan (WhatsApp)
+    <div
+      className="bg-white border border-slate-200/90 rounded-xl px-4 sm:px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      data-testid="social-share-bar"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <h4 className="font-display text-sm font-semibold text-slate-900 inline-flex items-center gap-1.5">
+          <Share2 className="w-4 h-4 text-teal-700 shrink-0" />
+          <span>Share Your Plan (WhatsApp & Link)</span>
         </h4>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate" title={statusText}>
+        <span
+          className="text-xs text-slate-500 font-mono truncate max-w-full sm:max-w-md"
+          title={statusText}
+        >
           {statusText}
         </span>
       </div>
@@ -70,22 +86,30 @@ export function SocialShareBar({
         <button
           type="button"
           onClick={() => void copyTo(statusText, 'Status copied — paste it anywhere!')}
-          className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap"
         >
           <Copy className="w-4 h-4" />
-          Copy status
+          <span>Copy status</span>
         </button>
         <button
           type="button"
           onClick={() => void copyTo(planText, 'Plan copied for WhatsApp — paste and share!')}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] text-[11px] font-medium text-teal-800 bg-white/90 dark:bg-slate-800/90 border border-teal-200 dark:border-teal-700 rounded-md backdrop-blur-sm transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap"
         >
           <Copy className="w-3.5 h-3.5" />
-          Copy for WhatsApp
+          <span>Copy for WhatsApp</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyShareLink}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors whitespace-nowrap"
+        >
+          <Link2 className="w-3.5 h-3.5 text-teal-700" />
+          <span>Copy share link</span>
         </button>
       </div>
       {copiedNote && (
-        <p role="status" aria-live="polite" className="mt-2 text-[11px] text-teal-700 dark:text-teal-300">
+        <p role="status" aria-live="polite" className="mt-2.5 text-xs text-teal-700 font-medium">
           {copiedNote}
         </p>
       )}

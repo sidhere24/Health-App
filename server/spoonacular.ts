@@ -1,6 +1,10 @@
 const BASE = 'https://api.spoonacular.com';
-export const spooncastApiKey = process.env.SPOONACULAR_API_KEY?.trim();
-const apiKey = spooncastApiKey;
+
+export function getSpoonacularApiKey(): string | undefined {
+  const key = process.env.SPOONACULAR_API_KEY?.trim();
+  if (!key || key === 'MY_SPOONACULAR_API_KEY') return undefined;
+  return key;
+}
 
 interface SpoonCharacterSearchResponse {
   results?: SpoonCharacterSearchResult[];
@@ -61,6 +65,7 @@ export function cachedGet<T>(
 export async function searchRecipes(
   params: SpoonCharacterSearchParams
 ): Promise<SpoonCharacterSearchResponse> {
+  const apiKey = getSpoonacularApiKey();
   if (!apiKey) throw new Error('SPOONACULAR_API_KEY is not configured');
   const q = params.query.trim();
   if (!q) throw new Error('Search query is required');
@@ -108,9 +113,10 @@ export interface SpoonCharacterRecipeInfo {
 }
 
 export async function getRecipeInformation(id: number): Promise<SpoonCharacterRecipeInfo> {
-  if (!spooncastApiKey) throw new Error('SPOONACULAR_API_KEY is not configured');
+  const apiKey = getSpoonacularApiKey();
+  if (!apiKey) throw new Error('SPOONACULAR_API_KEY is not configured');
   const url = new URL(`https://api.spoonacular.com/recipes/${id}/information`);
-  url.searchParams.set('apiKey', spooncastApiKey);
+  url.searchParams.set('apiKey', apiKey);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Spooncular recipe info (${id}) failed: ${res.status}`);
   const data = (await res.json()) as SpoonCharacterRecipeInfo;

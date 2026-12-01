@@ -16,16 +16,15 @@ npm run dev
 
 Dev server: `http://localhost:3000`.
 
-### Server (AI planner)
+### Server (AI planner, Lab Insights & Spoonacular)
 
-HydraPrep's AI meal planner runs as a small Express server (uses the Gemini API):
+HydraPrep runs as a unified Express + Vite server (`server.ts`, port `3000`) providing Gemini AI and Spoonacular APIs:
 
 ```
-npm run server    # starts on http://localhost:3001
+npm run dev       # starts unified server + frontend on http://localhost:3000
 ```
 
-When using `npm run dev`, the Vite dev server proxies `/api` to the server.
-Needs `GEMINI_API_KEY` in `.env` (see `.env.example`).
+Needs `GEMINI_API_KEY` (and optional `SPOONACULAR_API_KEY`) in `.env` (see `.env.example`).
 
 ## Globalization
 
@@ -53,15 +52,17 @@ HydraPrep is designed global-first:
 
 ## Server
 
-HydraPrep runs as a small Node server (`npm run server`) providing:
+HydraPrep runs as a unified Node/Express server (`server.ts`, started via `npm run dev` or `npm start`) providing:
+- `POST /api/ai/local-meal-plan` — hyper-local AI meal prep planner (Gemini)
+- `POST /api/ai/lab-insights` — lab report analyzer & test suggestions (Gemini)
 - `POST /api/ai/plan` — AI meal planner (Gemini)
 - `POST /api/ai/voice` — voice → meal command parsing (Gemini)
 - `POST /api/ai/identify` — photo → food identification (Gemini vision)
 - `GET /api/spoonacular/search?query=...` — Spoonacular recipe search (free tier, cached)
+- `GET /api/spoonacular/recipe/:id/information` — Spoonacular recipe details for meal import
 - `GET /api/regional-foods/:regionId` — regenerated regional foods
 
 Needs `GEMINI_API_KEY` and `SPOONACULAR_API_KEY` in `.env` (see `.env.example`).
-When using `npm run dev`, the Vite dev server proxies `/api` to the server.
 
 ## Commands
 
