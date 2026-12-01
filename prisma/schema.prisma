@@ -1,0 +1,439 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  email_otp
+  google
+  apple
+}
+
+enum UserRole {
+  user
+  coach
+  admin
+}
+
+enum BiologicalSex {
+  female
+  male
+  neutral
+}
+
+enum ActivityLevel {
+  moderate
+  active
+  athlete
+}
+
+enum GoalMode {
+  recomp
+  fat_loss
+  lean_gain
+}
+
+enum DietType {
+  non_veg
+  eggetarian
+  vegetarian
+  vegan
+}
+
+enum FoodCategory {
+  produce
+  grains_seeds
+  protein
+  dairy_eggs
+  pantry
+}
+
+enum FoodProvenance {
+  verified_ifct
+  verified_usda
+  verified_uk_cofid
+  spoonacular
+  user_custom
+  ai_estimated
+}
+
+enum MeasurementUnit {
+  g
+  kg
+  oz
+  lb
+  ml
+  l
+  cup
+  tbsp
+  tsp
+  piece
+}
+
+enum MealSlot {
+  breakfast
+  lunch
+  snack
+  dinner
+}
+
+enum MealPlanType {
+  current_week
+  next_week
+  archived
+}
+
+enum LogInputMethod {
+  tap
+  voice
+  photo
+  manual
+}
+
+enum SubscriptionTier {
+  free
+  premium
+  pro
+  family
+}
+
+enum SubscriptionProvider {
+  stripe
+  apple
+  google
+  manual
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  grace_period
+  past_due
+  canceled
+  expired
+}
+
+model User {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  authProvider    AuthProvider
+  providerSubject String?
+  emailVerifiedAt DateTime?
+  role            UserRole       @default(user)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  profile            Profile?
+  dietaryPreference  DietaryPreference?
+  customFoods        FoodItem[]
+  customRecipes      Recipe[]
+  mealPlans          MealPlan[]
+  foodLogs           FoodLog[]
+  nutritionalTargets NutritionalTarget[]
+  nutrientRecords    NutrientRecord[]
+  healthReports      HealthReport[]
+  groceryLists       GroceryList[]
+  subscriptions      Subscription[]
+  entitlements       Entitlement[]
+  aiUsages           AiUsage[]
+  notifications      Notification[]
+  consents           ConsentRecord[]
+  auditLogs          AuditLog[]
+
+  @@index([authProvider, providerSubject])
+}
+
+model Profile {
+  id                  String        @id @default(cuid())
+  userId              String        @unique
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName         String?
+  sex                 BiologicalSex @default(neutral)
+  age                 Int
+  weightKg            Float
+  heightCm            Float
+  activityLevel       ActivityLevel @default(active)
+  goalMode            GoalMode      @default(recomp)
+  householdServings   Int           @default(1)
+  countryCode         String        @default("IN")
+  timezone            String        @default("Asia/Kolkata")
+  currencyCode        String        @default("INR")
+  unitSystem          String        @default("metric")
+  dailyBudgetAmount   Float         @default(260)
+  activeHealthModules Json          @default("[\"general_nutrition\"]")
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model DietaryPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dietType           DietType @default(non_veg)
+  excludedAllergens  String[]
+  cuisinePreferences String[]
+  updatedAt          DateTime @updatedAt
+}
+
+model FoodItem {
+  id                String         @id @default(cuid())
+  canonicalSlug     String
+  name              String
+  countryCode       String         @default("IN")
+  localizedNames    Json           @default("{}")
+  category          FoodCategory
+  sourceNote        String?
+  provenance        FoodProvenance
+  sourceReferenceId String?
+  nutrientsPer100g  Json
+  pricePer100g      Float          @default(0)
+  currencyCode      String         @default("INR")
+  gramsPerPiece     Float?
+  allergens         String[]
+  ownerUserId       String?
+  owner             User?          @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  ingredients       Ingredient[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([canonicalSlug, countryCode, ownerUserId])
+  @@index([countryCode, category])
+}
+
+model Recipe {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  title           String
+  slot            MealSlot
+  difficulty      String       @default("Easy")
+  prepTimeMinutes Int          @default(15)
+  batchFriendly   Boolean      @default(true)
+  countryCode     String       @default("IN")
+  healthTags      String[]
+  prepSteps       Json
+  evidenceNote    String?
+  sourceType      String       @default("curated")
+  ownerUserId     String?
+  owner           User?        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  ingredients     Ingredient[]
+  foodLogs        FoodLog[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([countryCode, slot])
+}
+
+model Ingredient {
+  id              String          @id @default(cuid())
+  recipeId        String
+  recipe          Recipe          @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  foodItemId      String
+  foodItem        FoodItem        @relation(fields: [foodItemId], references: [id], onDelete: Restrict)
+  quantity        Float
+  unit            MeasurementUnit @default(g)
+  gramsNormalized Float
+  prepNote        String?
+
+  @@index([recipeId])
+}
+
+model MealPlan {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planType      MealPlanType
+  weekStartDate DateTime
+  source        String        @default("curated")
+  entries       Json
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  groceryLists  GroceryList[]
+
+  @@index([userId, planType, weekStartDate])
+}
+
+model FoodLog {
+  id                        String         @id @default(cuid())
+  userId                    String
+  user                      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loggedAt                  DateTime       @default(now())
+  localDate                 String
+  timezone                  String         @default("Asia/Kolkata")
+  slot                      MealSlot
+  recipeId                  String?
+  recipe                    Recipe?        @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  customItems               Json?
+  portionMultiplier         Float          @default(1)
+  inputMethod               LogInputMethod @default(tap)
+  confidenceScore           Float?
+  confirmedByUser           Boolean        @default(true)
+  computedNutrientsSnapshot Json
+  createdAt                 DateTime       @default(now())
+
+  @@index([userId, localDate])
+}
+
+model NutritionalTarget {
+  id                        String   @id @default(cuid())
+  userId                    String
+  user                      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  effectiveDate             DateTime @default(now())
+  countryRdiProfile         String
+  calories                  Int
+  proteinG                  Float
+  carbsG                    Float
+  fatG                      Float
+  fiberG                    Float
+  hydrationTargetMl         Int
+  micronutrientTargets      Json
+  calculationInputsSnapshot Json
+
+  @@index([userId, effectiveDate])
+}
+
+model NutrientRecord {
+  id                   String   @id @default(cuid())
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localDate            String
+  totalNutrients       Json
+  verifiedCoveragePct  Int      @default(100)
+  estimatedCoveragePct Int      @default(0)
+  hydrationMl          Int      @default(0)
+  adherenceScore       Int      @default(0)
+  updatedAt            DateTime @updatedAt
+
+  @@unique([userId, localDate])
+}
+
+model Biomarker {
+  id              String @id @default(cuid())
+  code            String @unique
+  displayName     String
+  standardUnit    String
+  allowedUnits    Json
+  referenceRanges Json
+}
+
+model HealthReport {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uploadedAt       DateTime @default(now())
+  sourceType       String
+  storageObjectKey String?
+  extractedMarkers Json
+  aiInterpretation Json?
+  consentRecordId  String?
+
+  @@index([userId, uploadedAt])
+}
+
+model GroceryList {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealPlanId        String?
+  mealPlan          MealPlan? @relation(fields: [mealPlanId], references: [id], onDelete: SetNull)
+  householdServings Int       @default(1)
+  items             Json
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Subscription {
+  id                     String               @id @default(cuid())
+  userId                 String
+  user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider               SubscriptionProvider
+  providerCustomerId     String?
+  providerSubscriptionId String?
+  tier                   SubscriptionTier     @default(free)
+  status                 SubscriptionStatus
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean              @default(false)
+  regionalPriceCode      String?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  entitlements           Entitlement[]
+
+  @@index([userId, status])
+  @@index([provider, providerSubscriptionId])
+}
+
+model Entitlement {
+  id                   String        @id @default(cuid())
+  userId               String
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  featureKey           String
+  limitValue           Int
+  periodWindow         String
+  sourceSubscriptionId String?
+  sourceSubscription   Subscription? @relation(fields: [sourceSubscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, featureKey])
+}
+
+model AiUsage {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  featureKey       String
+  provider         String
+  modelName        String
+  inputTokens      Int      @default(0)
+  outputTokens     Int      @default(0)
+  estimatedCostUsd Float    @default(0)
+  latencyMs        Int      @default(0)
+  status           String
+  createdAt        DateTime @default(now())
+
+  @@index([userId, featureKey, createdAt])
+}
+
+model Notification {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel      String
+  category     String
+  title        String
+  body         String
+  scheduledFor DateTime
+  sentAt       DateTime?
+  readAt       DateTime?
+
+  @@index([userId, scheduledFor])
+}
+
+model ConsentRecord {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consentType   String
+  granted       Boolean
+  policyVersion String
+  grantedAt     DateTime  @default(now())
+  revokedAt     DateTime?
+
+  @@index([userId, consentType])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

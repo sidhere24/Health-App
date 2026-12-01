@@ -1,0 +1,43 @@
+:root {
+  --hp-bg-canvas: #f8f7f1;
+  --hp-bg-surface: #ffffff;
+  --hp-bg-surface-alt: #f1efe6;
+  --hp-border-subtle: #e4e1d6;
+  --hp-border-strong: #c9c4b5;
+  --hp-brand-primary: #174d3b;
+  --hp-brand-primary-hover: #113b2d;
+  --hp-brand-sage: #a7bda8;
+  --hp-brand-sage-soft: #ebf2ec;
+  --hp-accent-terracotta: #d88b69;
+  --hp-accent-terracotta-text: #9e4f2e;
+  --hp-accent-terracotta-soft: #fbf1ec;
+  --hp-text-primary: #252d29;
+  --hp-text-secondary: #4d5952;
+  --hp-text-muted: #69756e;
+  --hp-semantic-success: #1f6e4e;
+  --hp-semantic-warning: #a65f1e;
+  --hp-semantic-danger: #b43c3c;
+  --hp-semantic-hydration: #1b6b82;
+}
+
+html.dark {
+  --hp-bg-canvas: #101714;
+  --hp-bg-surface: #17211d;
+  --hp-bg-surface-alt: #1f2c27;
+  --hp-border-subtle: #2b3b34;
+  --hp-border-strong: #3c5248;
+  --hp-brand-primary: #4e9f80;
+  --hp-brand-primary-hover: #60b393;
+  --hp-brand-sage: #84a98c;
+  --hp-brand-sage-soft: #1b2d25;
+  --hp-accent-terracotta: #e09a7a;
+  --hp-accent-terracotta-text: #f0b69c;
+  --hp-accent-terracotta-soft: #2e2019;
+  --hp-text-primary: #f2f4f0;
+  --hp-text-secondary: #b8c2bc;
+  --hp-text-muted: #8d9b93;
+  --hp-semantic-success: #52b788;
+  --hp-semantic-warning: #e5a952;
+  --hp-semantic-danger: #e07a7a;
+  --hp-semantic-hydration: #5cb8d1;
+}
