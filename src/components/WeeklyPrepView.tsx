@@ -282,7 +282,7 @@ export function WeeklyPrepView({
               role="tab"
               aria-selected={thisWeekSubView === 'schedule'}
               onClick={() => setThisWeekSubView('schedule')}
-              className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 ${
+              className={`py-2 min-h-[44px] text-xs rounded-[8px] transition-all duration-150 ${
                 thisWeekSubView === 'schedule'
                   ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
                   : 'text-slate-600 font-medium hover:text-slate-950'
@@ -295,7 +295,7 @@ export function WeeklyPrepView({
               role="tab"
               aria-selected={thisWeekSubView === 'batch'}
               onClick={() => setThisWeekSubView('batch')}
-              className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 ${
+              className={`py-2 min-h-[44px] text-xs rounded-[8px] transition-all duration-150 ${
                 thisWeekSubView === 'batch'
                   ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
                   : 'text-slate-600 font-medium hover:text-slate-950'
@@ -328,7 +328,7 @@ export function WeeklyPrepView({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setDifficultyFilter(level)}
-                        className={`px-3 py-1.5 min-h-[40px] lg:min-h-[32px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
+                        className={`px-3 py-1.5 min-h-[44px] lg:min-h-[32px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
                           isSelected
                             ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
                             : 'text-slate-600 font-medium hover:text-slate-950'
@@ -382,19 +382,19 @@ export function WeeklyPrepView({
                     onClick={() =>
                       setMobileDayIdx((i) => (i - 1 + DAYS_OF_WEEK.length) % DAYS_OF_WEEK.length)
                     }
-                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50 shrink-0"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <div className="text-center">
+                  <div className="text-center min-w-0">
                     <button
                       type="button"
                       onClick={() => onJumpToDay(activeMobileSummary.day)}
-                      className="font-display text-sm font-semibold text-[#0d6e66] hover:underline"
+                      className="inline-flex items-center justify-center min-h-[44px] px-2 font-display text-sm font-semibold text-[#0d6e66] hover:underline"
                     >
                       {activeMobileSummary.day} · Open in Tracker
                     </button>
-                    <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                    <p className="text-[11px] font-mono tabular-nums text-slate-500 -mt-1.5">
                       {activeMobileSummary.planned.calories} kcal ·{' '}
                       {activeMobileSummary.planned.proteinG}g P ·{' '}
                       {formatCurrency(activeMobileSummary.planned.costInr, locationId)}
@@ -404,7 +404,7 @@ export function WeeklyPrepView({
                     type="button"
                     aria-label="Next day"
                     onClick={() => setMobileDayIdx((i) => (i + 1) % DAYS_OF_WEEK.length)}
-                    className="w-10 h-10 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50"
+                    className="w-11 h-11 flex items-center justify-center rounded-lg border border-slate-900/[0.09] text-slate-700 hover:bg-slate-50 shrink-0"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -437,7 +437,7 @@ export function WeeklyPrepView({
                         <button
                           type="button"
                           onClick={() => onOpenSwapModal(activeMobileSummary.day, slotMeta.id)}
-                          className="hp-btn-secondary px-3 text-xs min-h-[38px] shrink-0"
+                          className="hp-btn-secondary px-3 text-xs min-h-[44px] lg:min-h-[36px] shrink-0"
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
                           <span>Swap</span>
@@ -596,7 +596,7 @@ export function WeeklyPrepView({
                             onClick={() => onToggleBatchTask(task.id)}
                             aria-pressed={checked}
                             aria-label={`Mark batch task "${task.title}" as ${checked ? 'incomplete' : 'complete'}`}
-                            className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
+                            className={`mt-0.5 w-11 h-11 lg:w-8 lg:h-8 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
                               checked
                                 ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
                                 : 'bg-white border-slate-300 text-transparent hover:border-[#0d6e66]'

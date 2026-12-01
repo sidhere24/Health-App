@@ -143,13 +143,13 @@ export function FoodIndexView({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onOpenAffiliateModal()}
             className="hp-btn-secondary px-3.5 text-xs lg:min-h-[36px]"
           >
-            <Link2 className="w-3.5 h-3.5 text-[#0d6e66]" />
+            <Link2 className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
             <span>Preferred Store</span>
           </button>
 
@@ -158,7 +158,7 @@ export function FoodIndexView({
             onClick={onOpenAddFoodModal}
             className="hp-btn-primary px-3.5 text-xs lg:min-h-[36px]"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             <span>Add Local Food</span>
           </button>
         </div>
@@ -196,7 +196,7 @@ export function FoodIndexView({
         <div
           role="group"
           aria-label="Filter by nutrition benefit"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5"
         >
           {PATHWAYS.map((p) => {
             const active = pathway === p;
@@ -206,7 +206,7 @@ export function FoodIndexView({
                 type="button"
                 onClick={() => setPathway(p)}
                 aria-pressed={active}
-                className={`px-3 py-1.5 min-h-[40px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#0d6e66] text-white border-[#0d6e66]'
                     : 'bg-white text-slate-600 border-slate-900/[0.09] hover:text-slate-950 hover:bg-slate-50'

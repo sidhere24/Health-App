@@ -98,6 +98,7 @@ export function OnboardingWizard({
       <span className="block text-xs font-medium text-slate-600 mb-1.5">{label}</span>
       <input
         type="number"
+        inputMode={stepNum < 1 ? 'decimal' : 'numeric'}
         min={min}
         max={max}
         step={stepNum}
@@ -255,7 +256,7 @@ export function OnboardingWizard({
                 key={s.title}
                 type="button"
                 onClick={() => setStep(idx)}
-                className={`flex items-center justify-center sm:justify-start gap-2 px-2.5 sm:px-3 py-2 min-h-[40px] lg:min-h-[36px] rounded-[8px] transition-all duration-150 ${
+                className={`flex items-center justify-center sm:justify-start gap-2 px-2.5 sm:px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-[8px] transition-all duration-150 ${
                   current
                     ? 'bg-white text-slate-950 shadow-[0_1px_2px_rgba(15,23,42,0.07)] ring-1 ring-slate-900/[0.05]'
                     : done

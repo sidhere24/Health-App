@@ -285,6 +285,12 @@ export default function App() {
   }, [toast]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.textSize = state.textSize;
     }
@@ -1111,19 +1117,20 @@ export default function App() {
           {!localStorageWarningDismissed && hasStoredData && state.onboardingComplete && (
             <div
               role="note"
-              className="bg-white border border-slate-900/[0.08] rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 hp-animate-fade shadow-[0_1px_2px_rgba(15,23,42,0.025)]"
+              className="bg-white border border-slate-900/[0.08] rounded-xl px-3.5 sm:px-4 py-1 sm:py-2 flex items-center justify-between gap-2.5 hp-animate-fade shadow-[0_1px_2px_rgba(15,23,42,0.025)]"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <AlertTriangle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <p className="text-xs text-slate-600 leading-snug">
-                  <strong className="font-medium text-slate-800">Saved locally on this device.</strong>{' '}
-                  Use Export CSV anytime to back up your grocery list.
+                <p className="text-xs text-slate-600 leading-snug truncate sm:whitespace-normal">
+                  <strong className="font-medium text-slate-800">Saved locally.</strong>{' '}
+                  <span className="hidden sm:inline">Use Export CSV anytime to back up your grocery list.</span>
+                  <span className="sm:hidden">Export CSV anytime.</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLocalStorageWarningDismissed(true)}
-                className="px-2.5 py-1 min-h-[36px] text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Dismiss
               </button>

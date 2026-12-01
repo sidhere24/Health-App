@@ -76,7 +76,7 @@ export function AffiliateLinksModal({
       maxWidthClass="sm:max-w-3xl"
       footer={
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="hp-btn-primary text-xs">
+          <button type="button" onClick={onClose} className="hp-btn-primary w-full sm:w-auto text-xs">
             Done
           </button>
         </div>
@@ -158,7 +158,7 @@ export function AffiliateLinksModal({
                   href={resolved.url}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline min-h-[36px]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline min-h-[44px] lg:min-h-[36px]"
                 >
                   <span>Open {resolved.sourceLabel}</span>
                   <ExternalLink className="w-3.5 h-3.5" />

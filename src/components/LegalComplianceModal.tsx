@@ -16,7 +16,7 @@ export function LegalComplianceModal({ isOpen, onClose }: LegalComplianceModalPr
       icon={<ShieldCheck className="w-4 h-4 text-teal-700 shrink-0" />}
       footer={
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="hp-btn-primary text-xs">
+          <button type="button" onClick={onClose} className="hp-btn-primary w-full sm:w-auto text-xs">
             Close
           </button>
         </div>

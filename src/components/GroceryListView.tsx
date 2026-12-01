@@ -187,84 +187,90 @@ export function GroceryListView({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start xl:self-auto print-hidden">
-          {onChangeHouseholdServings && (
-            <div
-              aria-label="Household servings multiplier"
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 min-h-[44px] lg:min-h-[36px] bg-white border border-slate-900/[0.09] rounded-[10px]"
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full xl:w-auto print-hidden">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {onChangeHouseholdServings && (
+              <div
+                aria-label="Household servings multiplier"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 min-h-[44px] lg:min-h-[36px] bg-white border border-slate-900/[0.09] rounded-[10px] shrink-0"
+              >
+                <Users className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+                <span className="text-xs font-medium text-slate-500 whitespace-nowrap hidden sm:inline">
+                  Household:
+                </span>
+                <button
+                  type="button"
+                  aria-label="Decrease grocery servings"
+                  disabled={servings <= 1}
+                  onClick={() => onChangeHouseholdServings(Math.max(1, servings - 1))}
+                  className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="min-w-[1.25rem] text-center text-xs font-mono tabular-nums font-semibold text-slate-950">
+                  {servings}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase grocery servings"
+                  disabled={servings >= 6}
+                  onClick={() => onChangeHouseholdServings(Math.min(6, servings + 1))}
+                  className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCopyList}
+              className="hp-btn-primary flex-1 sm:flex-none px-3.5 text-xs lg:min-h-[36px]"
             >
-              <Users className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
-              <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
-                Household:
-              </span>
+              {copiedJustNow ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedJustNow ? 'Copied List' : 'Copy List'}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleShareList}
+              className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
+            >
+              <Share2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>Share</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>Print</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenAffiliateModal()}
+              className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
+            >
+              <Link2 className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+              <span className="sm:hidden">Store</span>
+              <span className="hidden sm:inline">Preferred Store</span>
+            </button>
+
+            {checkedCount > 0 && (
               <button
                 type="button"
-                aria-label="Decrease grocery servings"
-                disabled={servings <= 1}
-                onClick={() => onChangeHouseholdServings(Math.max(1, servings - 1))}
-                className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                onClick={onClearPantryChecked}
+                className="hp-btn-secondary col-span-3 sm:col-span-1 px-3 text-xs lg:min-h-[36px]"
               >
-                <Minus className="w-3.5 h-3.5" />
+                Clear Checked ({checkedCount})
               </button>
-              <span className="min-w-[1.25rem] text-center text-xs font-mono tabular-nums font-semibold text-slate-950">
-                {servings}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase grocery servings"
-                disabled={servings >= 6}
-                onClick={() => onChangeHouseholdServings(Math.min(6, servings + 1))}
-                className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCopyList}
-            className="hp-btn-primary px-3.5 text-xs lg:min-h-[36px]"
-          >
-            {copiedJustNow ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedJustNow ? 'Copied List' : 'Copy List'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShareList}
-            className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
-          >
-            <Share2 className="w-3.5 h-3.5 text-slate-500" />
-            <span>Share</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
-          >
-            <Printer className="w-3.5 h-3.5 text-slate-500" />
-            <span>Print</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenAffiliateModal()}
-            className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
-          >
-            <Link2 className="w-3.5 h-3.5 text-[#0d6e66]" />
-            <span>Preferred Store</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClearPantryChecked}
-            disabled={checkedCount === 0}
-            className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
-          >
-            Clear Checked ({checkedCount})
-          </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -279,7 +285,7 @@ export function GroceryListView({
           role="tab"
           aria-selected={mobileSection === 'list'}
           onClick={() => setMobileSection('list')}
-          className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap ${
+          className={`py-2 min-h-[44px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap ${
             mobileSection === 'list'
               ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
               : 'text-slate-600 font-medium hover:text-slate-950'
@@ -292,7 +298,7 @@ export function GroceryListView({
           role="tab"
           aria-selected={mobileSection === 'summary'}
           onClick={() => setMobileSection('summary')}
-          className={`py-2 min-h-[40px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap ${
+          className={`py-2 min-h-[44px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap ${
             mobileSection === 'summary'
               ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
               : 'text-slate-600 font-medium hover:text-slate-950'
@@ -365,7 +371,7 @@ export function GroceryListView({
           <button
             type="button"
             onClick={() => onOpenAffiliateModal()}
-            className="text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline self-start sm:self-auto whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline self-start sm:self-auto whitespace-nowrap"
           >
             Change Preferred Store
           </button>
@@ -408,7 +414,7 @@ export function GroceryListView({
           <button
             type="button"
             onClick={onOpenLegalModal}
-            className="text-[#0d6e66] hover:text-[#0a5852] font-medium underline underline-offset-2 whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-[#0d6e66] hover:text-[#0a5852] font-medium underline underline-offset-2 whitespace-nowrap"
           >
             Privacy & Health Disclaimer
           </button>
@@ -417,7 +423,7 @@ export function GroceryListView({
 
       {/* Filter & Search Toolbar */}
       <div
-        className={`${mobileSection === 'list' ? 'flex' : 'hidden lg:flex'} flex-col lg:flex-row lg:items-center justify-between gap-3`}
+        className={`${mobileSection === 'list' ? 'flex' : 'hidden lg:flex'} flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-3`}
       >
         <div className="relative w-full lg:w-72">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -434,7 +440,7 @@ export function GroceryListView({
         <div
           role="group"
           aria-label={`Filter by ${region.shortLabel} market channel`}
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5"
         >
           {MARKET_CHANNELS.map((channel) => {
             const active = channelFilter === channel;
@@ -446,7 +452,7 @@ export function GroceryListView({
                 type="button"
                 onClick={() => setChannelFilter(channel)}
                 aria-pressed={active}
-                className={`px-3 py-1.5 min-h-[38px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#0d6e66] text-white border-[#0d6e66]'
                     : 'bg-white text-slate-600 border-slate-900/[0.09] hover:text-slate-950 hover:bg-slate-50'
@@ -514,19 +520,23 @@ export function GroceryListView({
                         key={item.food.id}
                         className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors"
                       >
-                        <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                           <button
                             type="button"
                             onClick={() => onTogglePantryItem(item.food.id)}
                             aria-pressed={isChecked}
                             aria-label={`Mark ${item.food.name} as ${isChecked ? 'needed' : 'bought'}`}
-                            className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
-                              isChecked
-                                ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
-                                : 'bg-white border-slate-300 text-transparent hover:border-[#0d6e66]'
-                            }`}
+                            className="w-11 h-11 lg:w-8 lg:h-8 -ml-2 lg:ml-0 flex items-center justify-center shrink-0 rounded-lg group"
                           >
-                            <Check className="w-4 h-4" />
+                            <span
+                              className={`w-6 h-6 lg:w-7 lg:h-7 rounded-lg border flex items-center justify-center transition-all duration-150 ${
+                                isChecked
+                                  ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
+                                  : 'bg-white border-slate-300 text-transparent group-hover:border-[#0d6e66]'
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </span>
                           </button>
 
                           <div className="min-w-0">
@@ -546,7 +556,7 @@ export function GroceryListView({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0 pl-11 sm:pl-0">
+                        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0 pl-10 sm:pl-0">
                           <span className="font-mono tabular-nums text-xs text-slate-600 whitespace-nowrap">
                             {item.practicalQuantityLabel}
                           </span>
@@ -560,7 +570,7 @@ export function GroceryListView({
                               target="_blank"
                               rel="noopener noreferrer sponsored"
                               aria-label={`Buy ${item.food.name} (${link.sourceLabel})`}
-                              className="hp-btn-soft px-2.5 text-xs min-h-[34px] lg:min-h-[30px]"
+                              className="hp-btn-soft px-3 text-xs min-h-[44px] lg:min-h-[30px]"
                             >
                               <span>{link.sourceLabel}</span>
                               <ExternalLink className="w-3 h-3" />
@@ -570,7 +580,7 @@ export function GroceryListView({
                               onClick={() => onOpenAffiliateModal(item.food.id)}
                               aria-label={`Edit custom affiliate link for ${item.food.name}`}
                               title="Edit affiliate or store URL"
-                              className="p-1.5 min-h-[34px] min-w-[34px] lg:min-h-[30px] lg:min-w-[30px] text-slate-500 hover:text-slate-950 bg-white hover:bg-slate-50 border border-slate-900/[0.09] rounded-lg flex items-center justify-center transition-colors"
+                              className="p-2 min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] text-slate-500 hover:text-slate-950 bg-white hover:bg-slate-50 border border-slate-900/[0.09] rounded-lg flex items-center justify-center transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>

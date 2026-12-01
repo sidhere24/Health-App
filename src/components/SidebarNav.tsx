@@ -121,7 +121,7 @@ export function SidebarNav({
               e.preventDefault();
               handleSelect('overview');
             }}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+            className="flex items-center gap-2.5 min-h-[44px] lg:min-h-[36px] whitespace-nowrap shrink-0 group"
           >
             <BrandMark className="w-7 h-7 transition-transform duration-150 group-hover:scale-[1.03]" />
             <span className="font-display text-[15px] font-semibold tracking-tight text-slate-950">
@@ -291,7 +291,7 @@ export function SidebarNav({
                         householdServings: Math.max(1, householdServings - 1),
                       })
                     }
-                    className="w-10 h-10 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -308,7 +308,7 @@ export function SidebarNav({
                         householdServings: Math.min(6, householdServings + 1),
                       })
                     }
-                    className="w-10 h-10 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -373,6 +373,7 @@ export function SidebarNav({
                   <span className="block text-[11px] text-slate-500 mb-1">Age</span>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={18}
                     max={85}
                     value={profile.age}
@@ -389,6 +390,7 @@ export function SidebarNav({
                   <span className="block text-[11px] text-slate-500 mb-1">Wt (kg)</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min={40}
                     max={160}
                     value={profile.weightKg}
@@ -405,6 +407,7 @@ export function SidebarNav({
                   <span className="block text-[11px] text-slate-500 mb-1">Ht (cm)</span>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={135}
                     max={220}
                     value={profile.heightCm}

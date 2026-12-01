@@ -319,15 +319,83 @@ export function DailyOverviewView({
       {onboardingSlot}
 
       {/* Contextual Header & Day Selector */}
-      <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-xs text-slate-500 font-medium">
-            {SEX_LABELS[sex]} · {profile.age} yrs ({ageGroup.id}) · {profile.weightKg} kg ({weightClass.rangeLabel}) ·{' '}
-            {activeAiLocation ? `AI Local Plan: ${activeAiLocation}` : region.label}
-          </p>
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 text-balance">
-            {selectedDay} Nutrition &amp; Meal Plan
-          </h2>
+      <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-3.5 xl:gap-4">
+        <div className="flex items-start justify-between gap-3 xl:block">
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs text-slate-500 font-medium">
+              {SEX_LABELS[sex]} · {profile.age} yrs ({ageGroup.id}) · {profile.weightKg} kg ({weightClass.rangeLabel}) ·{' '}
+              {activeAiLocation ? `AI Local Plan: ${activeAiLocation}` : region.label}
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 text-balance">
+              {selectedDay} Nutrition &amp; Meal Plan
+            </h2>
+          </div>
+
+          <details ref={moreMenuRef} className="relative shrink-0 xl:hidden">
+            <summary className="list-none [&::-webkit-details-marker]:hidden hp-btn-secondary px-2.5 min-w-[44px] min-h-[44px] cursor-pointer select-none">
+              <MoreHorizontal className="w-4 h-4 text-slate-600" />
+              <span className="sr-only">More plan actions</span>
+            </summary>
+            <div
+              role="menu"
+              aria-label="More plan actions"
+              className="absolute right-0 z-30 mt-1.5 w-64 p-1.5 bg-white border border-slate-900/[0.09] rounded-xl shadow-[var(--hp-shadow-elevated)]"
+            >
+              {onOpenAiPlanner && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={(e) => {
+                    (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
+                    onOpenAiPlanner();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  AI Local Plan
+                </button>
+              )}
+              {calGapRatio > 0.08 && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={(e) => {
+                    (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
+                    onScaleWeekToTarget();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  Scale portions to {targets.calories} kcal
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(e) => {
+                  (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
+                  onMarkAllDayConsumed(selectedDay, consumedCount < 4);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+              >
+                <Check className="w-3.5 h-3.5 text-[#0d6e66]" />
+                {consumedCount === 4 ? 'Uncheck all meals' : 'Mark all meals eaten'}
+              </button>
+              <div className="my-1 border-t border-slate-100" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(e) => {
+                  (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
+                  onResetDefaults();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900 rounded-lg text-left transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset plan
+              </button>
+            </div>
+          </details>
         </div>
 
         <div className="flex items-center gap-2 w-full xl:w-auto">
@@ -357,8 +425,8 @@ export function DailyOverviewView({
             })}
           </div>
 
-          <details ref={moreMenuRef} className="relative shrink-0">
-            <summary className="list-none [&::-webkit-details-marker]:hidden hp-btn-secondary lg:min-h-[38px] px-2.5 min-w-[44px] lg:min-w-[38px] cursor-pointer select-none">
+          <details className="relative shrink-0 hidden xl:block">
+            <summary className="list-none [&::-webkit-details-marker]:hidden hp-btn-secondary lg:min-h-[38px] px-2.5 lg:min-w-[38px] cursor-pointer select-none">
               <MoreHorizontal className="w-4 h-4 text-slate-600" />
               <span className="sr-only">More plan actions</span>
             </summary>
@@ -375,7 +443,7 @@ export function DailyOverviewView({
                     (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
                     onOpenAiPlanner();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#0d6e66]" />
                   AI Local Plan
@@ -389,7 +457,7 @@ export function DailyOverviewView({
                     (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
                     onScaleWeekToTarget();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
                   <Sliders className="w-3.5 h-3.5 text-[#0d6e66]" />
                   Scale portions to {targets.calories} kcal
@@ -402,7 +470,7 @@ export function DailyOverviewView({
                   (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
                   onMarkAllDayConsumed(selectedDay, consumedCount < 4);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
               >
                 <Check className="w-3.5 h-3.5 text-[#0d6e66]" />
                 {consumedCount === 4 ? 'Uncheck all meals' : 'Mark all meals eaten'}
@@ -415,7 +483,7 @@ export function DailyOverviewView({
                   (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
                   onResetDefaults();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900 rounded-lg text-left transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900 rounded-lg text-left transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset plan
@@ -547,7 +615,7 @@ export function DailyOverviewView({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setDifficultyFilter(level)}
-                    className={`px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-[34px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
                         : 'text-slate-600 hover:text-slate-950 font-medium'
@@ -589,7 +657,7 @@ export function DailyOverviewView({
                 <button
                   type="button"
                   onClick={() => setDifficultyFilter('all')}
-                  className="px-4 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                  className="hp-btn-secondary px-4 text-xs"
                 >
                   Show All Meals
                 </button>
@@ -598,7 +666,7 @@ export function DailyOverviewView({
                     <button
                       type="button"
                       onClick={() => onAdaptWeekDifficulty(difficultyFilter)}
-                      className="px-4 py-2 min-h-[44px] text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors"
+                      className="hp-btn-primary px-4 text-xs"
                     >
                       {difficultyFilter === 'Easy'
                         ? 'Switch Week to Easy Meals'
@@ -711,7 +779,7 @@ export function DailyOverviewView({
                           }}
                           disabled={(PORTION_OPTIONS.indexOf(mult) === 0 && mult === PORTION_OPTIONS[0]) || mult <= PORTION_OPTIONS[0]}
                           aria-label={`Decrease portion of ${slotMeta.label}`}
-                          className="inline-flex items-center justify-center w-9 min-h-[44px] lg:min-h-[32px] rounded-[7px] text-slate-600 hover:text-slate-950 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+                          className="inline-flex items-center justify-center w-11 lg:w-8 min-h-[44px] lg:min-h-[32px] rounded-[7px] text-slate-600 hover:text-slate-950 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -730,7 +798,7 @@ export function DailyOverviewView({
                           }}
                           disabled={mult >= PORTION_OPTIONS[PORTION_OPTIONS.length - 1]}
                           aria-label={`Increase portion of ${slotMeta.label}`}
-                          className="inline-flex items-center justify-center w-9 min-h-[44px] lg:min-h-[32px] rounded-[7px] text-slate-600 hover:text-slate-950 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+                          className="inline-flex items-center justify-center w-11 lg:w-8 min-h-[44px] lg:min-h-[32px] rounded-[7px] text-slate-600 hover:text-slate-950 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -810,7 +878,7 @@ export function DailyOverviewView({
                                       target="_blank"
                                       rel="noopener noreferrer sponsored"
                                       aria-label={`Buy ${food.name} (${link.sourceLabel})`}
-                                      className="inline-flex items-center gap-1 text-sm sm:text-base font-medium text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline"
+                                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-[30px] px-1.5 text-sm sm:text-base font-medium text-teal-700 hover:text-teal-900 underline-offset-2 hover:underline"
                                     >
                                       <span>{link.isCustom ? 'Link' : 'Buy'}</span>
                                       <ExternalLink className="w-3 h-3" />
@@ -988,13 +1056,13 @@ export function DailyOverviewView({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
             <button
               type="button"
               onClick={() => onAdjustHydration(-1)}
               disabled={hydrationGlasses <= 0}
               aria-label={`Remove 1 glass of water for ${selectedDay}`}
-              className="hp-btn-secondary lg:min-h-[36px] w-11 lg:w-9 px-0"
+              className="hp-btn-secondary lg:min-h-[36px] w-11 lg:w-9 px-0 shrink-0"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -1002,7 +1070,7 @@ export function DailyOverviewView({
               type="button"
               onClick={() => onAdjustHydration(1)}
               aria-label={`Add 1 glass of water for ${selectedDay}`}
-              className="hp-btn-secondary lg:min-h-[36px] px-3.5 text-xs"
+              className="hp-btn-secondary flex-1 sm:flex-none lg:min-h-[36px] px-3.5 text-xs"
             >
               <Plus className="w-3.5 h-3.5 text-sky-600" />
               <span>+1 Glass (250ml)</span>
@@ -1033,7 +1101,7 @@ export function DailyOverviewView({
           <button
             type="button"
             onClick={onAdaptWeekAllergens}
-            className="px-4 py-2.5 min-h-[42px] text-xs font-medium text-white bg-amber-700 hover:bg-amber-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2.5 min-h-[44px] lg:min-h-[38px] text-xs font-medium text-white bg-amber-700 hover:bg-amber-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Adapt Week to Allergen-Safe
           </button>
@@ -1058,7 +1126,7 @@ export function DailyOverviewView({
             type="button"
             onClick={() => setShowInsights((prev) => !prev)}
             aria-expanded={showInsights}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[36px] text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>{showInsights ? 'Hide Insights' : 'Show Insights'}</span>
             {showInsights ? (

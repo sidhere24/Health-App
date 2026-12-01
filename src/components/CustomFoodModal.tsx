@@ -115,8 +115,18 @@ export function CustomFoodModal({
       title="Add Local Whole Food & Link"
       subtitle={`${region.label} · Values per 100g`}
       titleId="custom-food-title"
+      footer={
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="hp-btn-secondary text-xs">
+            Cancel
+          </button>
+          <button type="submit" form="custom-food-form" className="hp-btn-primary text-xs">
+            Add Whole Food
+          </button>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+      <form id="custom-food-form" onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
         {error && (
           <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800">
             {error}
@@ -170,6 +180,7 @@ export function CustomFoodModal({
             </span>
             <input
               type="number"
+              inputMode="decimal"
               step="0.01"
               min={0}
               value={pricePer100g}
@@ -189,9 +200,10 @@ export function CustomFoodModal({
             { label: 'NO3 (mg)', val: nitratesMg, set: setNitratesMg },
           ].map((field) => (
             <label key={field.label} className="block">
-              <span className="block text-xs text-slate-600 mb-1">{field.label}</span>
+              <span className="block text-xs text-slate-600 mb-1 whitespace-nowrap">{field.label}</span>
               <input
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 min={0}
                 value={field.val}
@@ -243,14 +255,6 @@ export function CustomFoodModal({
           />
         </label>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onClick={onClose} className="hp-btn-secondary text-xs">
-            Cancel
-          </button>
-          <button type="submit" className="hp-btn-primary text-xs">
-            Add Whole Food
-          </button>
-        </div>
       </form>
     </ModalShell>
   );

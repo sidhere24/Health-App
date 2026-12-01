@@ -357,7 +357,7 @@ export function LabInsightsView({
                 <button
                   type="button"
                   onClick={() => setPastedResults(SAMPLE_LAB_TEXT)}
-                  className="text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline underline-offset-2"
+                  className="inline-flex items-center px-2 -mr-2 min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline underline-offset-2 whitespace-nowrap"
                 >
                   Try Sample Lab Values
                 </button>
@@ -386,7 +386,7 @@ export function LabInsightsView({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-900/[0.06] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-900/[0.06] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSubScreen('tests')}

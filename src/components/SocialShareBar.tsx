@@ -82,7 +82,15 @@ export function SocialShareBar({
           {statusText}
         </span>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="WhatsApp share actions">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" aria-label="WhatsApp share actions">
+        <button
+          type="button"
+          onClick={() => void copyTo(planText, 'Plan copied for WhatsApp — paste and share!')}
+          className="hp-btn-soft col-span-2 sm:col-span-1 lg:min-h-[36px] text-xs"
+        >
+          <Copy className="w-3.5 h-3.5" />
+          <span>Copy for WhatsApp</span>
+        </button>
         <button
           type="button"
           onClick={() => void copyTo(statusText, 'Status copied — paste it anywhere!')}
@@ -90,14 +98,6 @@ export function SocialShareBar({
         >
           <Copy className="w-3.5 h-3.5 text-slate-500" />
           <span>Copy status</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => void copyTo(planText, 'Plan copied for WhatsApp — paste and share!')}
-          className="hp-btn-soft lg:min-h-[36px] text-xs"
-        >
-          <Copy className="w-3.5 h-3.5" />
-          <span>Copy for WhatsApp</span>
         </button>
         <button
           type="button"

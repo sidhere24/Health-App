@@ -267,11 +267,32 @@
     padding-top: env(safe-area-inset-top, 0px);
   }
 
+  .hp-scroll-rail,
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hp-scroll-rail::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   @media (max-width: 1023px) {
     .hp-btn-primary,
     .hp-btn-secondary,
     .hp-btn-soft,
     .hp-input {
+      min-height: 44px;
+    }
+
+    input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+
+    input[type='range'] {
       min-height: 44px;
     }
   }

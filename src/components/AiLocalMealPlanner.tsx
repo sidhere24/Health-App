@@ -266,9 +266,9 @@ export function AiLocalMealPlanner({
                 type="button"
                 onClick={handleDetectLocation}
                 disabled={locating || loading}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0d6e66] hover:text-[#0a5852] disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2 -mr-2 min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] disabled:opacity-50"
               >
-                <LocateFixed className="w-3 h-3" />
+                <LocateFixed className="w-3.5 h-3.5" />
                 <span>{locating ? 'Locating…' : 'Use My Area'}</span>
               </button>
             </div>
@@ -316,28 +316,30 @@ export function AiLocalMealPlanner({
             className="hp-input text-xs"
           />
 
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[11px] text-slate-500 mr-1">Quick add ({region.shortLabel}):</span>
-            {suggestions.map((item) => {
-              const selected = parsedFoodsList.some(
-                (f) => f.toLowerCase() === item.toLowerCase()
-              );
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => handleToggleSuggestion(item)}
-                  aria-pressed={selected}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors ${
-                    selected
-                      ? 'bg-[#0d6e66]/[0.08] border-[#0d6e66]/25 text-[#0d6e66]'
-                      : 'bg-white border-slate-900/[0.09] text-slate-600 hover:bg-slate-50 hover:text-slate-950'
-                  }`}
-                >
-                  {selected ? `✓ ${item}` : `+ ${item}`}
-                </button>
-              );
-            })}
+          <div className="space-y-1.5 pt-0.5">
+            <span className="block text-[11px] text-slate-500">Quick add ({region.shortLabel}):</span>
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
+              {suggestions.map((item) => {
+                const selected = parsedFoodsList.some(
+                  (f) => f.toLowerCase() === item.toLowerCase()
+                );
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => handleToggleSuggestion(item)}
+                    aria-pressed={selected}
+                    className={`px-3 py-1.5 min-h-[44px] lg:min-h-[30px] text-xs lg:text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                      selected
+                        ? 'bg-[#0d6e66]/[0.08] border-[#0d6e66]/25 text-[#0d6e66]'
+                        : 'bg-white border-slate-900/[0.09] text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                    }`}
+                  >
+                    {selected ? `✓ ${item}` : `+ ${item}`}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
