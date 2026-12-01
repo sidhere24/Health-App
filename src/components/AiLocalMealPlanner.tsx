@@ -209,9 +209,9 @@ export function AiLocalMealPlanner({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-900/[0.06]">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#0d6e66]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#174d3b]">
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
               <span>AI Regional Meal Prep Studio</span>
             </span>
             {isAiPlanActive && savedPlan && (
@@ -219,7 +219,7 @@ export function AiLocalMealPlanner({
                 <span className="text-slate-300" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#0d6e66] font-semibold">
+                <span className="text-[#174d3b] font-semibold">
                   Active: {savedPlan.locationName}
                 </span>
               </>
@@ -266,7 +266,7 @@ export function AiLocalMealPlanner({
                 type="button"
                 onClick={handleDetectLocation}
                 disabled={locating || loading}
-                className="inline-flex items-center gap-1 px-2 -mr-2 min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2 -mr-2 min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#174d3b] hover:text-[#113b2d] disabled:opacity-50"
               >
                 <LocateFixed className="w-3.5 h-3.5" />
                 <span>{locating ? 'Locating…' : 'Use My Area'}</span>
@@ -331,7 +331,7 @@ export function AiLocalMealPlanner({
                     aria-pressed={selected}
                     className={`px-3 py-1.5 min-h-[44px] lg:min-h-[30px] text-xs lg:text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                       selected
-                        ? 'bg-[#0d6e66]/[0.08] border-[#0d6e66]/25 text-[#0d6e66]'
+                        ? 'bg-[#174d3b]/[0.08] border-[#174d3b]/25 text-[#174d3b]'
                         : 'bg-white border-slate-900/[0.09] text-slate-600 hover:bg-slate-50 hover:text-slate-950'
                     }`}
                   >
@@ -359,7 +359,7 @@ export function AiLocalMealPlanner({
             role="status"
             className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-900/[0.08] text-xs text-slate-800"
           >
-            <Check className="w-4 h-4 text-[#0d6e66] shrink-0 mt-0.5" />
+            <Check className="w-4 h-4 text-[#174d3b] shrink-0 mt-0.5" />
             <span>{statusNote}</span>
           </div>
         )}
@@ -440,7 +440,7 @@ export function AiLocalMealPlanner({
                 <button
                   type="button"
                   onClick={() => setShowAllStaples((prev) => !prev)}
-                  className="text-xs font-medium text-[#0d6e66] hover:text-[#0a5852]"
+                  className="text-xs font-medium text-[#174d3b] hover:text-[#113b2d]"
                 >
                   {showAllStaples
                     ? 'Show fewer'
@@ -484,7 +484,7 @@ export function AiLocalMealPlanner({
                             target="_blank"
                             rel="noopener noreferrer sponsored"
                             aria-label={`Buy ${food.name} on ${link.sourceLabel}`}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#174d3b] hover:text-[#113b2d] underline-offset-2 hover:underline"
                           >
                             <span>Buy</span>
                             <ExternalLink className="w-3 h-3" />
@@ -511,7 +511,7 @@ export function AiLocalMealPlanner({
                     key={day}
                     className="border border-slate-900/[0.07] rounded-xl p-3 bg-white space-y-1.5 text-xs"
                   >
-                    <div className="font-display font-semibold text-[#0d6e66]">{day}</div>
+                    <div className="font-display font-semibold text-[#174d3b]">{day}</div>
                     <p className="text-[11px] text-slate-700 truncate">
                       <span className="text-slate-400">BF:</span>{' '}
                       {previewMealsByKey[sched.breakfast]?.name}

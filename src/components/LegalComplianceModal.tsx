@@ -62,7 +62,7 @@ export function LegalComplianceModal({
       onClose={handleClose}
       title="Privacy, AI Consent & Data Controls"
       titleId="legal-modal-title"
-      icon={<ShieldCheck className="w-4 h-4 text-[#0d6e66] shrink-0" />}
+      icon={<ShieldCheck className="w-4 h-4 text-[#174d3b] shrink-0" />}
       footer={
         <div className="flex justify-end">
           <button
@@ -81,7 +81,7 @@ export function LegalComplianceModal({
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
                 <h3 className="font-display text-sm font-semibold text-slate-950">
                   External AI Processing Consent
                 </h3>
@@ -103,7 +103,7 @@ export function LegalComplianceModal({
               checked={aiConsentGranted}
               onChange={(e) => onSetAiConsent(e.target.checked)}
               aria-label="Enable external Gemini AI processing"
-              className="w-5 h-5 rounded accent-[#0d6e66] shrink-0 cursor-pointer"
+              className="w-5 h-5 rounded accent-[#174d3b] shrink-0 cursor-pointer"
             />
           </label>
         </section>
@@ -134,7 +134,7 @@ export function LegalComplianceModal({
               onClick={onExportBackup}
               className="hp-btn-secondary w-full text-xs"
             >
-              <Download className="w-3.5 h-3.5 text-[#0d6e66]" />
+              <Download className="w-3.5 h-3.5 text-[#174d3b]" />
               <span>Export Full Backup (JSON)</span>
             </button>
 
@@ -143,7 +143,7 @@ export function LegalComplianceModal({
               onClick={() => fileInputRef.current?.click()}
               className="hp-btn-secondary w-full text-xs"
             >
-              <Upload className="w-3.5 h-3.5 text-[#0d6e66]" />
+              <Upload className="w-3.5 h-3.5 text-[#174d3b]" />
               <span>Import Backup (JSON)</span>
             </button>
           </div>
@@ -159,7 +159,7 @@ export function LegalComplianceModal({
               }`}
             >
               {importStatus.ok ? (
-                <Check className="w-4 h-4 text-[#0d6e66] shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-[#174d3b] shrink-0 mt-0.5" />
               ) : (
                 <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               )}

@@ -149,7 +149,7 @@ export function FoodIndexView({
             onClick={() => onOpenAffiliateModal()}
             className="hp-btn-secondary px-3.5 text-xs lg:min-h-[36px]"
           >
-            <Link2 className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+            <Link2 className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
             <span>Preferred Store</span>
           </button>
 
@@ -208,7 +208,7 @@ export function FoodIndexView({
                 aria-pressed={active}
                 className={`px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#0d6e66] text-white border-[#0d6e66]'
+                    ? 'bg-[#174d3b] text-white border-[#174d3b]'
                     : 'bg-white text-slate-600 border-slate-900/[0.09] hover:text-slate-950 hover:bg-slate-50'
                 }`}
               >
@@ -238,7 +238,7 @@ export function FoodIndexView({
             disabled={sqLoading}
             className="hp-btn-secondary px-4 text-xs shrink-0"
           >
-            <UtensilsCrossed className="w-3.5 h-3.5 text-[#0d6e66]" />
+            <UtensilsCrossed className="w-3.5 h-3.5 text-[#174d3b]" />
             <span>{sqLoading ? 'Searching…' : 'Search Recipes'}</span>
           </button>
         </div>
@@ -247,7 +247,7 @@ export function FoodIndexView({
           your plan or open them on Spoonacular.
         </p>
         {addNote && (
-          <p role="status" aria-live="polite" className="text-xs font-medium text-[#0d6e66]">
+          <p role="status" aria-live="polite" className="text-xs font-medium text-[#174d3b]">
             {addNote}
           </p>
         )}
@@ -273,7 +273,7 @@ export function FoodIndexView({
                     href={`https://spoonacular.com/recipes/${r.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-start gap-1.5 font-medium text-slate-950 hover:text-[#0d6e66] text-sm leading-snug"
+                    className="inline-flex items-start gap-1.5 font-medium text-slate-950 hover:text-[#174d3b] text-sm leading-snug"
                   >
                     <span>{r.title}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
@@ -335,7 +335,7 @@ export function FoodIndexView({
               >
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs text-[#0d6e66] font-semibold">
+                    <span className="text-xs text-[#174d3b] font-semibold">
                       {getInclusivePathwayLabel(food.primaryPathway, sex)}
                       {food.isCustom && (
                         <span className="text-slate-500 font-normal"> · Custom Local</span>

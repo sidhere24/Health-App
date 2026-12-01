@@ -63,7 +63,7 @@ export function CookModeModal({
       title={meal.name}
       subtitle={`Cook Mode · ${day} ${SLOT_TITLES[slot]} · ${difficulty} · ${meal.prepTimeMinutes}m`}
       titleId="cook-mode-title"
-      icon={<ChefHat className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />}
+      icon={<ChefHat className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />}
       footer={
         <div className="flex items-center justify-between gap-3">
           <button
@@ -112,7 +112,7 @@ export function CookModeModal({
         </div>
         <div className="h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#0d6e66] rounded-full transition-all duration-200"
+            className="h-full bg-[#174d3b] rounded-full transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -150,7 +150,7 @@ export function CookModeModal({
                       <span
                         className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                           checked
-                            ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
+                            ? 'bg-[#174d3b] border-[#174d3b] text-white'
                             : 'border-slate-300 bg-white'
                         }`}
                       >
@@ -181,7 +181,7 @@ export function CookModeModal({
           </div>
         ) : (
           <div className="py-4 space-y-4">
-            <div className="text-xs font-mono tabular-nums text-[#0d6e66] font-semibold">
+            <div className="text-xs font-mono tabular-nums text-[#174d3b] font-semibold">
               Instruction {stepIndex} of {meal.prepSteps.length}
             </div>
             <p className="text-lg sm:text-xl font-medium text-slate-950 leading-relaxed">

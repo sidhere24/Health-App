@@ -152,7 +152,7 @@ export function NextWeekPrepPanel({
               onClick={() => onGenerateNextWeek('rotate')}
               className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
               <span className="truncate">Rotate Variety</span>
             </button>
             <button
@@ -160,7 +160,7 @@ export function NextWeekPrepPanel({
               onClick={() => onGenerateNextWeek('easy')}
               className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
               <span className="truncate">Quick &amp; Easy</span>
             </button>
             <button
@@ -256,7 +256,7 @@ export function NextWeekPrepPanel({
                         <span className="mx-1.5 text-slate-300" aria-hidden="true">
                           ·
                         </span>
-                        <span className="text-[#0d6e66] font-medium">
+                        <span className="text-[#174d3b] font-medium">
                           {getMealDifficulty(meal)}
                         </span>
                       </div>
@@ -304,7 +304,7 @@ export function NextWeekPrepPanel({
                             onClick={() => onOpenSwapNextWeekMeal(day, slot)}
                             className="text-left group w-full"
                           >
-                            <span className="block font-medium text-slate-900 group-hover:text-[#0d6e66] transition-colors leading-snug">
+                            <span className="block font-medium text-slate-900 group-hover:text-[#174d3b] transition-colors leading-snug">
                               {meal ? meal.name : '—'}
                             </span>
                             {meal && (
@@ -355,7 +355,7 @@ export function NextWeekPrepPanel({
             </div>
             <div className="p-3.5">
               <span className="block text-[11px] font-medium text-slate-500">Already Stocked</span>
-              <span className="font-mono tabular-nums text-lg font-semibold text-[#0d6e66] block mt-0.5">
+              <span className="font-mono tabular-nums text-lg font-semibold text-[#174d3b] block mt-0.5">
                 {brief.alreadyStockedItems.length}
               </span>
               <span className="block text-[11px] text-slate-500">From your pantry</span>
@@ -371,7 +371,7 @@ export function NextWeekPrepPanel({
             </div>
             <div className="p-3.5 flex flex-col justify-between">
               <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                <Users className="w-3.5 h-3.5 text-[#0d6e66]" />
+                <Users className="w-3.5 h-3.5 text-[#174d3b]" />
                 <span>Servings</span>
               </span>
               <div className="inline-flex items-center justify-between bg-white border border-slate-900/[0.09] rounded-lg p-0.5 mt-1.5">
@@ -511,7 +511,7 @@ export function NextWeekPrepPanel({
                 Auto-built from next week’s ingredients so weekday meals take under 10 minutes.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-[#0d6e66] font-semibold whitespace-nowrap">
+            <span className="text-xs font-mono tabular-nums text-[#174d3b] font-semibold whitespace-nowrap">
               {completedPrepCount}/{brief.prepTasks.length} done
             </span>
           </div>
@@ -531,7 +531,7 @@ export function NextWeekPrepPanel({
                   <span
                     className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                       done
-                        ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
+                        ? 'bg-[#174d3b] border-[#174d3b] text-white'
                         : 'border-slate-300 bg-white'
                     }`}
                   >

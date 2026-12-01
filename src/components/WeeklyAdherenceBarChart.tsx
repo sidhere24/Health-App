@@ -39,7 +39,7 @@ function AdherenceTooltip({ active, payload }: CustomTooltipProps) {
         <span className="font-display font-semibold text-slate-950">Week {point.weekLabel}</span>
         <span
           className={`font-mono tabular-nums font-semibold ${
-            point.goalMet ? 'text-[#0d6e66]' : 'text-amber-700'
+            point.goalMet ? 'text-[#174d3b]' : 'text-amber-700'
           }`}
         >
           {point.adherencePct}%
@@ -114,7 +114,7 @@ export function WeeklyAdherenceBarChart({
                 <span
                   className={
                     summary.trendDeltaPct > 0
-                      ? 'text-[#0d6e66] font-medium'
+                      ? 'text-[#174d3b] font-medium'
                       : summary.trendDeltaPct < 0
                         ? 'text-amber-700 font-medium'
                         : 'text-slate-500'
@@ -160,7 +160,7 @@ export function WeeklyAdherenceBarChart({
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-xs bg-[#0d6e66] inline-block" aria-hidden="true" />
+                <span className="w-3 h-3 rounded-xs bg-[#174d3b] inline-block" aria-hidden="true" />
                 <span className="font-medium text-slate-800">Core target met</span>
                 <span className="font-mono tabular-nums text-slate-500">
                   (&gt;= {ADHERENCE_TARGET_PCT}% or 5/7 days)
@@ -208,7 +208,7 @@ export function WeeklyAdherenceBarChart({
                 <Tooltip cursor={{ fill: '#F8FAFC' }} content={<AdherenceTooltip />} />
                 <ReferenceLine
                   y={ADHERENCE_TARGET_PCT}
-                  stroke="#0D6E66"
+                  stroke="#174D3B"
                   strokeDasharray="5 4"
                   strokeOpacity={0.55}
                 />
@@ -222,7 +222,7 @@ export function WeeklyAdherenceBarChart({
                   {summary.points.map((entry) => (
                     <Cell
                       key={entry.weekLabel}
-                      fill={entry.goalMet ? '#0D6E66' : '#D97706'}
+                      fill={entry.goalMet ? '#174D3B' : '#D97706'}
                     />
                   ))}
                 </Bar>

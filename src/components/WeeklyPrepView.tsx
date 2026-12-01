@@ -174,7 +174,7 @@ export function WeeklyPrepView({
         >
           <CalendarPlus
             className={`w-4 h-4 shrink-0 ${
-              activeSection === 'next_week' ? 'text-[#0d6e66]' : 'text-slate-400'
+              activeSection === 'next_week' ? 'text-[#174d3b]' : 'text-slate-400'
             }`}
           />
           <span className="truncate">Next Week</span>
@@ -193,7 +193,7 @@ export function WeeklyPrepView({
         >
           <CalendarDays
             className={`w-4 h-4 shrink-0 ${
-              activeSection === 'this_week' ? 'text-[#0d6e66]' : 'text-slate-400'
+              activeSection === 'this_week' ? 'text-[#174d3b]' : 'text-slate-400'
             }`}
           />
           <span className="truncate">This Week</span>
@@ -212,7 +212,7 @@ export function WeeklyPrepView({
         >
           <Sparkles
             className={`w-4 h-4 shrink-0 ${
-              activeSection === 'ai' ? 'text-[#0d6e66]' : 'text-slate-400'
+              activeSection === 'ai' ? 'text-[#174d3b]' : 'text-slate-400'
             }`}
           />
           <span className="sm:hidden">AI Plan</span>
@@ -363,7 +363,7 @@ export function WeeklyPrepView({
 
                 {(difficultyFilter === 'Easy' || difficultyFilter === 'Moderate') &&
                   slotsAboveFilterCount === 0 && (
-                    <span className="text-xs font-medium text-[#0d6e66]">
+                    <span className="text-xs font-medium text-[#174d3b]">
                       {difficultyFilter === 'Easy'
                         ? 'All 28 meals are Easy'
                         : 'All 28 meals are Easy or Moderate'}
@@ -390,7 +390,7 @@ export function WeeklyPrepView({
                     <button
                       type="button"
                       onClick={() => onJumpToDay(activeMobileSummary.day)}
-                      className="inline-flex items-center justify-center min-h-[44px] px-2 font-display text-sm font-semibold text-[#0d6e66] hover:underline"
+                      className="inline-flex items-center justify-center min-h-[44px] px-2 font-display text-sm font-semibold text-[#174d3b] hover:underline"
                     >
                       {activeMobileSummary.day} · Open in Tracker
                     </button>
@@ -486,7 +486,7 @@ export function WeeklyPrepView({
                           <button
                             type="button"
                             onClick={() => onJumpToDay(row.day)}
-                            className="font-display font-semibold text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline text-left"
+                            className="font-display font-semibold text-[#174d3b] hover:text-[#113b2d] underline-offset-2 hover:underline text-left"
                           >
                             {row.day}
                           </button>
@@ -517,7 +517,7 @@ export function WeeklyPrepView({
                                 title="Click to swap meal"
                                 className="text-left group block w-full"
                               >
-                                <span className="text-slate-900 font-medium group-hover:text-[#0d6e66] transition-colors leading-snug line-clamp-2 block">
+                                <span className="text-slate-900 font-medium group-hover:text-[#174d3b] transition-colors leading-snug line-clamp-2 block">
                                   {meal?.name}
                                 </span>
                                 {meal && (
@@ -550,7 +550,7 @@ export function WeeklyPrepView({
                         </td>
                         <td
                           className={`py-3.5 px-4 align-top text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
-                            underCap ? 'text-[#0d6e66]' : 'text-amber-700'
+                            underCap ? 'text-[#174d3b]' : 'text-amber-700'
                           }`}
                         >
                           {formatCurrency(row.planned.costInr, locationId)}
@@ -576,7 +576,7 @@ export function WeeklyPrepView({
                 <div key={sessionName} className="hp-card p-5">
                   <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-900/[0.06]">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-[#0d6e66]" />
+                      <Clock className="w-4 h-4 text-[#174d3b]" />
                       <h3 className="font-display text-sm font-semibold text-slate-950">
                         {sessionName}
                       </h3>
@@ -598,8 +598,8 @@ export function WeeklyPrepView({
                             aria-label={`Mark batch task "${task.title}" as ${checked ? 'incomplete' : 'complete'}`}
                             className={`mt-0.5 w-11 h-11 lg:w-8 lg:h-8 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
                               checked
-                                ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
-                                : 'bg-white border-slate-300 text-transparent hover:border-[#0d6e66]'
+                                ? 'bg-[#174d3b] border-[#174d3b] text-white'
+                                : 'bg-white border-slate-300 text-transparent hover:border-[#174d3b]'
                             }`}
                           >
                             <Check className="w-4 h-4" />

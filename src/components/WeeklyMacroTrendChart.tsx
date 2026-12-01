@@ -61,7 +61,7 @@ function MacroTrendTooltip({ active, payload, unitMode, fatFloorGrams }: CustomT
 
       <div className="space-y-1.5 font-mono tabular-nums">
         <div className="flex items-center justify-between gap-4">
-          <span className="font-sans text-[#0d6e66] font-medium">Protein</span>
+          <span className="font-sans text-[#174d3b] font-medium">Protein</span>
           <span className="text-slate-950">
             {point.proteinG}g / {point.proteinTargetG}g ({point.proteinPct}%)
           </span>
@@ -176,7 +176,7 @@ export function WeeklyMacroTrendChart({
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-4 h-0.5 bg-[#0d6e66] inline-block" aria-hidden="true" />
+            <span className="w-4 h-0.5 bg-[#174d3b] inline-block" aria-hidden="true" />
             <span className="font-medium text-slate-800">Protein</span>
             <span className="font-mono tabular-nums text-slate-500">
               avg {avgProteinPct}% of {targets.proteinG}g
@@ -243,7 +243,7 @@ export function WeeklyMacroTrendChart({
             {unitMode === 'percent' ? (
               <ReferenceLine
                 y={100}
-                stroke="#0D6E66"
+                stroke="#174D3B"
                 strokeDasharray="5 4"
                 strokeOpacity={0.55}
               />
@@ -251,7 +251,7 @@ export function WeeklyMacroTrendChart({
               <>
                 <ReferenceLine
                   y={targets.proteinG}
-                  stroke="#0D6E66"
+                  stroke="#174D3B"
                   strokeDasharray="5 4"
                   strokeOpacity={0.5}
                 />
@@ -274,10 +274,10 @@ export function WeeklyMacroTrendChart({
               type="monotone"
               dataKey={unitMode === 'percent' ? 'proteinPct' : 'proteinG'}
               name="Protein"
-              stroke="#0D6E66"
+              stroke="#174D3B"
               strokeWidth={2.25}
-              dot={{ r: 3, fill: '#0D6E66', strokeWidth: 0 }}
-              activeDot={{ r: 5, fill: '#0D6E66', stroke: '#FFFFFF', strokeWidth: 2 }}
+              dot={{ r: 3, fill: '#174D3B', strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: '#174D3B', stroke: '#FFFFFF', strokeWidth: 2 }}
               isAnimationActive={false}
             />
             <Line

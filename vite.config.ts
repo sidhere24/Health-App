@@ -18,8 +18,8 @@ export default defineConfig(() => {
           short_name: 'HydraPrep',
           description:
             'Mobile-first hormonal meal prep, macro & micronutrient tracker, regional grocery planner, and affiliate pantry links.',
-          theme_color: '#0F766E',
-          background_color: '#F8FAFC',
+          theme_color: '#174D3B',
+          background_color: '#F8F7F1',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

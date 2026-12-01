@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import {
+  BarChart3,
+  Bell,
   CalendarDays,
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  Cloud,
+  Crown,
   FlaskConical,
+  HelpCircle,
   Leaf,
   Minus,
   Plus,
+  Settings,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
@@ -22,6 +28,7 @@ import {
   REGIONS,
   WEIGHT_CLASSES,
 } from '../data/regions';
+import type { AuthUserSummary } from '../services/apiClient';
 import type {
   ActivityLevel,
   AgeGroupId,
@@ -37,12 +44,25 @@ import { ALLERGEN_OPTIONS } from '../utils/nutrition';
 import { BrandMark } from './ui/BrandMark';
 import { SegmentedControl } from './ui/SegmentedControl';
 
-export type ActiveTab = 'overview' | 'weekly' | 'grocery' | 'labs' | 'foods';
+export type ActiveTab =
+  | 'overview'
+  | 'weekly'
+  | 'analytics'
+  | 'grocery'
+  | 'labs'
+  | 'foods'
+  | 'notifications'
+  | 'subscription'
+  | 'settings'
+  | 'support';
 
 interface SidebarNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   profile: UserProfile;
+  authUser: AuthUserSummary | null;
+  unreadNotifications: number;
+  onOpenAuthModal: () => void;
   onUpdateProfile: (next: UserProfile) => void;
   onChangeLocation: (locationId: LocationId) => void;
   onChangeDiet: (diet: DietPreference) => void;
@@ -52,12 +72,20 @@ interface SidebarNavProps {
   onCloseMobile: () => void;
 }
 
-const NAV_ITEMS: { id: ActiveTab; label: string; icon: typeof CheckSquare }[] = [
+const PRIMARY_NAV: { id: ActiveTab; label: string; icon: typeof CheckSquare }[] = [
   { id: 'overview', label: 'Daily Tracker', icon: CheckSquare },
   { id: 'weekly', label: 'Next & Weekly', icon: CalendarDays },
+  { id: 'analytics', label: 'Analytics & RDIs', icon: BarChart3 },
   { id: 'grocery', label: 'Grocery List', icon: ShoppingBag },
   { id: 'labs', label: 'Lab Tests AI', icon: FlaskConical },
-  { id: 'foods', label: 'Food Index', icon: Leaf },
+  { id: 'foods', label: 'Food Discovery', icon: Leaf },
+];
+
+const SECONDARY_NAV: { id: ActiveTab; label: string; icon: typeof Settings }[] = [
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'subscription', label: 'Plans & Tiers', icon: Crown },
+  { id: 'settings', label: 'Settings & Privacy', icon: Settings },
+  { id: 'support', label: 'Help & Support', icon: HelpCircle },
 ];
 
 const SEX_OPTIONS: Array<{ value: BiologicalSex; label: string }> = [
@@ -70,6 +98,9 @@ export function SidebarNav({
   activeTab,
   onSelectTab,
   profile,
+  authUser,
+  unreadNotifications,
+  onOpenAuthModal,
   onUpdateProfile,
   onChangeLocation,
   onChangeDiet,
@@ -111,10 +142,42 @@ export function SidebarNav({
 
   const sexLabel = currentSex === 'female' ? 'Female' : currentSex === 'male' ? 'Male' : 'Neutral';
 
+  const renderNavButton = (item: { id: ActiveTab; label: string; icon: typeof CheckSquare }) => {
+    const Icon = item.icon;
+    const isActive = activeTab === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => handleSelect(item.id)}
+        aria-current={isActive ? 'page' : undefined}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 min-h-[44px] lg:min-h-[37px] rounded-xl text-left transition-all duration-150 whitespace-nowrap shrink-0 ${
+          isActive
+            ? 'bg-base-100 text-base-content font-semibold shadow-xs ring-1 ring-primary/20'
+            : 'text-base-content/75 hover:bg-base-300/60 hover:text-base-content font-medium'
+        }`}
+      >
+        <span className="flex items-center gap-2.5 min-w-0">
+          <Icon
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              isActive ? 'text-primary' : 'text-base-content/45'
+            }`}
+          />
+          <span className="text-[13.5px] leading-none truncate">{item.label}</span>
+        </span>
+        {item.id === 'notifications' && unreadNotifications > 0 && (
+          <span className="shrink-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-content text-[11px] font-mono font-semibold">
+            {unreadNotifications}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#fbfbfc] border-r border-slate-900/[0.07] overflow-y-auto pb-safe">
+    <div className="flex h-full flex-col justify-between bg-base-200 border-r border-base-content/10 overflow-y-auto pb-safe">
       <div>
-        <div className="flex items-center justify-between px-4 h-14 border-b border-slate-900/[0.06] shrink-0">
+        <div className="flex items-center justify-between px-4 h-14 border-b border-base-content/10 shrink-0">
           <a
             href="#top"
             onClick={(e) => {
@@ -124,68 +187,80 @@ export function SidebarNav({
             className="flex items-center gap-2.5 min-h-[44px] lg:min-h-[36px] whitespace-nowrap shrink-0 group"
           >
             <BrandMark className="w-7 h-7 transition-transform duration-150 group-hover:scale-[1.03]" />
-            <span className="font-display text-[15px] font-semibold tracking-tight text-slate-950">
-              HydraPrep
-            </span>
+            <div className="leading-tight">
+              <span className="font-display text-[15px] font-semibold tracking-tight text-base-content block">
+                HydraPrep
+              </span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-base-content/50 block">
+                Wellness 2.0
+              </span>
+            </div>
           </a>
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-950 hover:bg-slate-900/[0.05] min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="lg:hidden btn btn-ghost btn-sm btn-square min-h-[44px] min-w-[44px]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav aria-label="Main Navigation" className="p-2.5 space-y-0.5">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelect(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-[9px] text-left transition-all duration-150 whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.07]'
-                    : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-950 font-medium'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? 'text-[#0d6e66]' : 'text-slate-400'
-                  }`}
-                />
-                <span className="text-[13.5px] leading-none truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav aria-label="Main Navigation" className="p-2.5 space-y-3">
+          <div className="space-y-0.5">{PRIMARY_NAV.map(renderNavButton)}</div>
+          <div className="pt-2 border-t border-base-content/10 space-y-0.5">
+            <span className="px-3 text-[10px] font-semibold uppercase tracking-wider text-base-content/45 block mb-1">
+              Wellness &amp; Account
+            </span>
+            {SECONDARY_NAV.map(renderNavButton)}
+          </div>
         </nav>
       </div>
 
-      {/* Calm Progressive-Disclosure Profile Area */}
-      <div className="p-4 border-t border-slate-900/[0.06] space-y-3.5">
+      {/* Progressive-Disclosure Profile Area */}
+      <div className="p-4 border-t border-base-content/10 space-y-3.5">
+        {/* Auth / Cloud Sync Strip */}
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAuthModal();
+            onCloseMobile();
+          }}
+          className="w-full rounded-xl bg-base-100 border border-base-content/10 px-3 py-2 flex items-center justify-between gap-2 text-left hover:border-primary/40 transition-colors"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Cloud className="w-4 h-4 text-primary shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-base-content truncate">
+                {authUser ? authUser.displayName : 'Guest Workspace'}
+              </div>
+              <div className="text-[11px] text-base-content/55 truncate">
+                {authUser ? 'Cloud Sync Active' : 'Sign in to sync devices'}
+              </div>
+            </div>
+          </div>
+          {!authUser && <span className="badge badge-primary badge-soft badge-xs">Sync</span>}
+        </button>
+
         <div className="space-y-0.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-base-content/45">
               Profile
             </span>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-medium text-base-content/60">
               {region.shortLabel}
             </span>
           </div>
-          <p className="text-xs text-slate-600 font-medium">
+          <p className="text-xs text-base-content/75 font-medium">
             {sexLabel} · {profile.age} yrs · {householdServings}{' '}
             {householdServings === 1 ? 'person' : 'people'}
           </p>
         </div>
 
-        {/* Physiology / Sex Selector */}
         <div>
-          <span className="block text-[11px] font-medium text-slate-500 mb-1.5">Physiology</span>
+          <span className="block text-[11px] font-medium text-base-content/65 mb-1.5">
+            Physiology
+          </span>
           <SegmentedControl
             label="Select biological sex for calorie and mineral targets"
             value={currentSex}
@@ -196,11 +271,10 @@ export function SidebarNav({
           />
         </div>
 
-        {/* Essential Everyday Settings */}
         <div className="space-y-2.5">
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">
-              City & Local Markets
+            <span className="block text-[11px] font-medium text-base-content/65 mb-1">
+              City &amp; Local Markets
             </span>
             <select
               aria-label="Location and Local Markets"
@@ -217,7 +291,9 @@ export function SidebarNav({
           </label>
 
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">Age Group</span>
+            <span className="block text-[11px] font-medium text-base-content/65 mb-1">
+              Age Group
+            </span>
             <select
               value={activeAgeGroup.id}
               onChange={(e) => {
@@ -235,7 +311,7 @@ export function SidebarNav({
           </label>
 
           <label className="block">
-            <span className="block text-[11px] font-medium text-slate-500 mb-1">
+            <span className="block text-[11px] font-medium text-base-content/65 mb-1">
               Dietary Preference
             </span>
             <select
@@ -244,43 +320,41 @@ export function SidebarNav({
               className="hp-input text-xs"
             >
               <option value="non-veg">Non-Veg (All Whole Foods)</option>
-              <option value="eggetarian">Eggetarian (Eggs & Veg)</option>
-              <option value="vegetarian">Vegetarian (Plant & Dairy)</option>
+              <option value="eggetarian">Eggetarian (Eggs &amp; Veg)</option>
+              <option value="vegetarian">Vegetarian (Plant &amp; Dairy)</option>
             </select>
           </label>
         </div>
 
-        {/* Progressive Disclosure: Body Stats, Household, Allergies & Budget */}
-        <div className="pt-2 border-t border-slate-900/[0.06]">
+        <div className="pt-2 border-t border-base-content/10">
           <button
             type="button"
             onClick={() => setShowAdvancedProfile((prev) => !prev)}
             aria-expanded={showAdvancedProfile}
-            className="w-full flex items-center justify-between py-1.5 min-h-[44px] lg:min-h-[36px] text-xs font-medium text-slate-700 hover:text-slate-950 transition-colors"
+            className="w-full flex items-center justify-between py-1.5 min-h-[44px] lg:min-h-[36px] text-xs font-medium text-base-content/80 hover:text-base-content transition-colors"
           >
             <span className="inline-flex items-center gap-1.5">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0d6e66]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
               <span>
-                Household, Allergies & Stats
+                Household, Allergies &amp; Stats
                 {excludedAllergens.length > 0 ? ` (${excludedAllergens.length})` : ''}
               </span>
             </span>
             {showAdvancedProfile ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-base-content/45" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-base-content/45" />
             )}
           </button>
 
           {showAdvancedProfile && (
             <div className="space-y-3 pt-2 hp-animate-fade">
-              {/* Household Servings Stepper */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-                  <Users className="w-3.5 h-3.5 text-[#0d6e66]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-base-content/70">
+                  <Users className="w-3.5 h-3.5 text-primary" />
                   <span>Household</span>
                 </span>
-                <div className="inline-flex items-center bg-white border border-slate-900/[0.1] rounded-lg p-0.5">
+                <div className="inline-flex items-center bg-base-100 border border-base-content/15 rounded-lg p-0.5">
                   <button
                     type="button"
                     aria-label="Decrease household servings"
@@ -291,11 +365,11 @@ export function SidebarNav({
                         householdServings: Math.max(1, householdServings - 1),
                       })
                     }
-                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-base-content/75 hover:bg-base-300 disabled:opacity-40 transition-colors"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="px-2 text-xs font-mono tabular-nums font-semibold text-slate-900">
+                  <span className="px-2 text-xs font-mono tabular-nums font-semibold text-base-content">
                     {householdServings}
                   </span>
                   <button
@@ -308,16 +382,15 @@ export function SidebarNav({
                         householdServings: Math.min(6, householdServings + 1),
                       })
                     }
-                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                    className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-base-content/75 hover:bg-base-300 disabled:opacity-40 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              {/* Allergen Exclusions */}
               <div>
-                <span className="block text-[11px] font-medium text-slate-500 mb-1.5">
+                <span className="block text-[11px] font-medium text-base-content/65 mb-1.5">
                   Exclude Allergens
                 </span>
                 <div
@@ -335,8 +408,8 @@ export function SidebarNav({
                         onClick={() => handleToggleAllergen(opt.id)}
                         className={`px-2.5 py-1.5 min-h-[44px] lg:min-h-[32px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                           excluded
-                            ? 'bg-amber-50 border-amber-300/80 text-amber-900'
-                            : 'bg-white border-slate-900/[0.09] text-slate-600 hover:text-slate-950 hover:bg-slate-50'
+                            ? 'bg-warning/15 border-warning/40 text-base-content'
+                            : 'bg-base-100 border-base-content/15 text-base-content/75 hover:text-base-content'
                         }`}
                       >
                         {excluded ? `No ${opt.label}` : opt.label}
@@ -347,7 +420,7 @@ export function SidebarNav({
               </div>
 
               <label className="block">
-                <span className="block text-[11px] font-medium text-slate-500 mb-1">
+                <span className="block text-[11px] font-medium text-base-content/65 mb-1">
                   Weight Class
                 </span>
                 <select
@@ -370,7 +443,7 @@ export function SidebarNav({
 
               <div className="grid grid-cols-3 gap-2">
                 <label className="block">
-                  <span className="block text-[11px] text-slate-500 mb-1">Age</span>
+                  <span className="block text-[11px] text-base-content/65 mb-1">Age</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -387,7 +460,7 @@ export function SidebarNav({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] text-slate-500 mb-1">Wt (kg)</span>
+                  <span className="block text-[11px] text-base-content/65 mb-1">Wt (kg)</span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -404,7 +477,7 @@ export function SidebarNav({
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] text-slate-500 mb-1">Ht (cm)</span>
+                  <span className="block text-[11px] text-base-content/65 mb-1">Ht (cm)</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -423,7 +496,7 @@ export function SidebarNav({
               </div>
 
               <label className="block">
-                <span className="block text-[11px] font-medium text-slate-500 mb-1">
+                <span className="block text-[11px] font-medium text-base-content/65 mb-1">
                   Nutrition Goal
                 </span>
                 <select
@@ -431,14 +504,14 @@ export function SidebarNav({
                   onChange={(e) => onUpdateProfile({ ...profile, goal: e.target.value as GoalMode })}
                   className="hp-input text-xs"
                 >
-                  <option value="recomp">Tone & Recomp</option>
+                  <option value="recomp">Tone &amp; Recomp</option>
                   <option value="fat-loss">Steady Fat Loss</option>
                   <option value="lean-gain">Lean Strength Gain</option>
                 </select>
               </label>
 
               <label className="block">
-                <span className="block text-[11px] font-medium text-slate-500 mb-1">
+                <span className="block text-[11px] font-medium text-base-content/65 mb-1">
                   Weekly Activity
                 </span>
                 <select
@@ -455,9 +528,9 @@ export function SidebarNav({
               </label>
 
               <label className="block">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <div className="flex items-center justify-between text-[11px] text-base-content/65 mb-1.5">
                   <span className="font-medium">Daily Budget Cap</span>
-                  <span className="font-mono tabular-nums font-semibold text-slate-900">
+                  <span className="font-mono tabular-nums font-semibold text-base-content">
                     {region.currencySymbol}
                     {profile.dailyBudgetInr}
                   </span>
@@ -471,7 +544,7 @@ export function SidebarNav({
                   onChange={(e) =>
                     onUpdateProfile({ ...profile, dailyBudgetInr: Number(e.target.value) })
                   }
-                  className="w-full accent-[#0d6e66] cursor-pointer h-2"
+                  className="range range-primary range-xs w-full"
                 />
               </label>
             </div>
@@ -487,7 +560,7 @@ export function SidebarNav({
             }}
             className="hp-btn-secondary w-full text-xs lg:min-h-[36px]"
           >
-            <Store className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+            <Store className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>Preferred Grocery Store</span>
           </button>
 
@@ -497,10 +570,10 @@ export function SidebarNav({
               onOpenLegalModal();
               onCloseMobile();
             }}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-900/[0.04] rounded-[9px] transition-colors whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium text-base-content/65 hover:text-base-content hover:bg-base-300/60 rounded-xl transition-colors whitespace-nowrap"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Privacy & Disclosures</span>
+            <span>Privacy &amp; Disclosures</span>
           </button>
         </div>
       </div>
@@ -509,7 +582,7 @@ export function SidebarNav({
 
   return (
     <>
-      <aside className="hidden lg:block w-[260px] shrink-0 h-screen sticky top-0">
+      <aside className="hidden lg:block w-[264px] shrink-0 h-screen sticky top-0">
         {sidebarContent}
       </aside>
 
@@ -521,7 +594,7 @@ export function SidebarNav({
           aria-label="Navigation and profile drawer"
         >
           <div
-            className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-neutral/50 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

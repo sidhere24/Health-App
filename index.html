@@ -3,22 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0F766E" />
+    <meta name="theme-color" content="#174D3B" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="HydraPrep" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <title>HydraPrep — Hormonal & Whole-Food Meal Planner</title>
+    <title>HydraPrep 2.0 — Personal Nutrition &amp; Health Intelligence</title>
     <meta
       name="description"
-      content="Mobile-first hormonal meal prep, macro/micronutrient tracker, local-market grocery planner, and ethical pantry affiliate links."
+      content="AI-powered personal nutrition, hormonal wellness, local-market meal prep, biomarker intelligence, and everyday health execution."
     />
-    <meta property="og:title" content="HydraPrep — Hormonal & Whole-Food Meal Planner" />
+    <meta property="og:title" content="HydraPrep 2.0 — Personal Nutrition & Health Intelligence" />
     <meta
       property="og:description"
-      content="Mobile-first hormonal meal prep, macro/micronutrient tracker, local-market grocery planner, and ethical pantry affiliate links."
+      content="AI-powered personal nutrition, hormonal wellness, local-market meal prep, biomarker intelligence, and everyday health execution."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/pwa-512x512.png" />
@@ -31,7 +31,18 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#f7f9f8] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-950">
+  <body class="bg-[#F8F7F1] text-[#252D29] dark:bg-[#0F1613] dark:text-[#E9EFEA] antialiased selection:bg-[#A7BDA8]/35 selection:text-[#174D3B] dark:selection:text-[#E9EFEA]">
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('hydraprep_theme_v1') || 'system';
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.setAttribute('data-theme', isDark ? 'hydraprep-dark' : 'hydraprep-light');
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

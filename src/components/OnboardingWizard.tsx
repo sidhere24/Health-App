@@ -140,7 +140,7 @@ export function OnboardingWizard({
               value={budget}
               aria-label="Daily Budget"
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="flex-1 accent-[#0d6e66] cursor-pointer"
+              className="flex-1 accent-[#174d3b] cursor-pointer"
             />
             <span className="font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
               {region.currencySymbol}
@@ -226,7 +226,7 @@ export function OnboardingWizard({
       <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0d6e66]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174d3b]">
               Quick Setup · Step {step + 1} of {STEPS.length}
             </p>
             <h2 className="font-display text-base sm:text-[18px] font-semibold text-slate-950 text-balance">
@@ -266,7 +266,7 @@ export function OnboardingWizard({
               >
                 <span
                   className={`w-[18px] h-[18px] rounded-full text-[10px] font-semibold flex items-center justify-center shrink-0 ${
-                    done || current ? 'bg-[#0d6e66] text-white' : 'bg-slate-200/90 text-slate-600'
+                    done || current ? 'bg-[#174d3b] text-white' : 'bg-slate-200/90 text-slate-600'
                   }`}
                 >
                   {done ? <Check className="w-2.5 h-2.5" /> : idx + 1}

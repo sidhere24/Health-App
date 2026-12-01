@@ -72,7 +72,7 @@ export function SocialShareBar({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <h4 className="font-display text-sm font-semibold text-slate-950 inline-flex items-center gap-2">
-          <Share2 className="w-4 h-4 text-[#0d6e66] shrink-0" />
+          <Share2 className="w-4 h-4 text-[#174d3b] shrink-0" />
           <span>Share Your Plan</span>
         </h4>
         <span
@@ -104,12 +104,12 @@ export function SocialShareBar({
           onClick={handleCopyShareLink}
           className="hp-btn-secondary lg:min-h-[36px] text-xs"
         >
-          <Link2 className="w-3.5 h-3.5 text-[#0d6e66]" />
+          <Link2 className="w-3.5 h-3.5 text-[#174d3b]" />
           <span>Copy share link</span>
         </button>
       </div>
       {copiedNote && (
-        <p role="status" aria-live="polite" className="mt-2.5 text-xs text-[#0d6e66] font-medium">
+        <p role="status" aria-live="polite" className="mt-2.5 text-xs text-[#174d3b] font-medium">
           {copiedNote}
         </p>
       )}

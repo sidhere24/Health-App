@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -58,8 +58,13 @@ import {
   type TrackedNutrientKey,
 } from '../utils/nutritionIntelligence';
 import { SocialShareBar } from './SocialShareBar';
-import { WeeklyAdherenceBarChart } from './WeeklyAdherenceBarChart';
-import { WeeklyMacroTrendChart } from './WeeklyMacroTrendChart';
+
+const WeeklyAdherenceBarChart = lazy(() =>
+  import('./WeeklyAdherenceBarChart').then((m) => ({ default: m.WeeklyAdherenceBarChart }))
+);
+const WeeklyMacroTrendChart = lazy(() =>
+  import('./WeeklyMacroTrendChart').then((m) => ({ default: m.WeeklyMacroTrendChart }))
+);
 
 interface DailyOverviewViewProps {
   profile: UserProfile;
@@ -96,9 +101,9 @@ interface DailyOverviewViewProps {
 const PORTION_OPTIONS = [0.75, 1, 1.25];
 
 const DIFFICULTY_TEXT_STYLE: Record<MealDifficulty, string> = {
-  Easy: 'text-[#0d6e66] font-semibold',
-  Moderate: 'text-amber-700 font-semibold',
-  Pro: 'text-indigo-700 font-semibold',
+  Easy: 'text-[#174d3b] dark:text-emerald-300 font-semibold',
+  Moderate: 'text-amber-700 dark:text-amber-300 font-semibold',
+  Pro: 'text-indigo-700 dark:text-indigo-300 font-semibold',
 };
 
 const SEX_LABELS: Record<BiologicalSex, string> = {
@@ -383,7 +388,7 @@ export function DailyOverviewView({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#174d3b]" />
                   AI Local Plan
                 </button>
               )}
@@ -397,7 +402,7 @@ export function DailyOverviewView({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  <Sliders className="w-3.5 h-3.5 text-[#174d3b]" />
                   Scale portions to {targets.calories} kcal
                 </button>
               )}
@@ -410,7 +415,7 @@ export function DailyOverviewView({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
               >
-                <Check className="w-3.5 h-3.5 text-[#0d6e66]" />
+                <Check className="w-3.5 h-3.5 text-[#174d3b]" />
                 {consumedCount === 4 ? 'Uncheck all meals' : 'Mark all meals eaten'}
               </button>
               <div className="my-1 border-t border-slate-100" />
@@ -434,7 +439,7 @@ export function DailyOverviewView({
           <div
             role="tablist"
             aria-label="Select day of week"
-            className="flex-1 xl:flex-initial grid grid-cols-7 sm:inline-flex items-center p-0.5 bg-slate-200/60 border border-slate-900/[0.06] rounded-[10px] gap-0.5"
+            className="flex-1 xl:flex-initial grid grid-cols-7 sm:inline-flex items-center p-0.5 bg-base-300 border border-base-content/10 rounded-[10px] gap-0.5"
           >
             {DAYS_OF_WEEK.map((day) => {
               const isSelected = day === selectedDay;
@@ -447,8 +452,8 @@ export function DailyOverviewView({
                   onClick={() => onSelectDay(day)}
                   className={`px-1 sm:px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap text-center ${
                     isSelected
-                      ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
-                      : 'text-slate-600 hover:text-slate-950 font-medium'
+                      ? 'bg-base-200 text-base-content font-semibold shadow-xs ring-1 ring-base-content/10'
+                      : 'text-base-content/70 hover:text-base-content font-medium'
                   }`}
                 >
                   {day}
@@ -477,7 +482,7 @@ export function DailyOverviewView({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#174d3b]" />
                   AI Local Plan
                 </button>
               )}
@@ -491,7 +496,7 @@ export function DailyOverviewView({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-[#0d6e66]" />
+                  <Sliders className="w-3.5 h-3.5 text-[#174d3b]" />
                   Scale portions to {targets.calories} kcal
                 </button>
               )}
@@ -504,7 +509,7 @@ export function DailyOverviewView({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-700 hover:bg-slate-900/[0.04] hover:text-slate-950 rounded-lg text-left transition-colors"
               >
-                <Check className="w-3.5 h-3.5 text-[#0d6e66]" />
+                <Check className="w-3.5 h-3.5 text-[#174d3b]" />
                 {consumedCount === 4 ? 'Uncheck all meals' : 'Mark all meals eaten'}
               </button>
               <div className="my-1 border-t border-slate-100" />
@@ -540,7 +545,7 @@ export function DailyOverviewView({
             <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono tabular-nums text-[#0d6e66] font-medium">
+            <span className="font-mono tabular-nums text-[#174d3b] font-medium">
               Week {consistency.loggedMealsCount}/{consistency.totalMealsCount} ({consistency.adherencePct}%)
             </span>
             {streakDays > 1 && (
@@ -564,7 +569,7 @@ export function DailyOverviewView({
             <span>
               <strong className="font-semibold text-slate-950">{eaten.proteinG}g</strong> / {planned.proteinG}g protein
             </span>
-            <span className="text-sky-700 font-medium">
+            <span className="text-sky-700 dark:text-sky-300 font-medium">
               {hydrationGlasses}/{hydrationTarget} water
             </span>
           </div>
@@ -572,7 +577,7 @@ export function DailyOverviewView({
           <div className="max-w-md pt-0.5">
             <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#0d6e66] rounded-full transition-all duration-300"
+                className="h-full bg-[#174d3b] rounded-full transition-all duration-300"
                 style={{ width: `${calPct}%` }}
               />
             </div>
@@ -622,7 +627,7 @@ export function DailyOverviewView({
               <span>Log {selectedDay} {nextSlot.label}</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0d6e66] px-3 py-2 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174d3b] px-3 py-2 whitespace-nowrap">
               <Check className="w-4 h-4" />
               <span>{selectedDay} 4/4 Complete</span>
             </span>
@@ -649,7 +654,7 @@ export function DailyOverviewView({
             <div
               role="group"
               aria-label="Filter daily meals by difficulty"
-              className="inline-flex items-center p-0.5 bg-slate-200/60 border border-slate-900/[0.06] rounded-[10px] gap-0.5"
+              className="inline-flex items-center p-0.5 bg-base-300 border border-base-content/10 rounded-[10px] gap-0.5"
             >
               {(['all', ...MEAL_DIFFICULTIES] as const).map((level) => {
                 const isSelected = difficultyFilter === level;
@@ -661,8 +666,8 @@ export function DailyOverviewView({
                     onClick={() => setDifficultyFilter(level)}
                     className={`px-3 py-1.5 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-[34px] text-xs rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
                       isSelected
-                        ? 'bg-white text-slate-950 font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]'
-                        : 'text-slate-600 hover:text-slate-950 font-medium'
+                        ? 'bg-base-200 text-base-content font-semibold shadow-xs ring-1 ring-base-content/10'
+                        : 'text-base-content/70 hover:text-base-content font-medium'
                     }`}
                   >
                     {level === 'all' ? 'All' : level}
@@ -750,10 +755,10 @@ export function DailyOverviewView({
                         onClick={() => onToggleConsumed(selectedDay, slotMeta.id)}
                         aria-pressed={isConsumed}
                         aria-label={`Mark ${slotMeta.label} (${meal.name}) as ${isConsumed ? 'not eaten' : 'eaten'}`}
-                        className={`mt-0.5 w-11 h-11 lg:w-9 lg:h-9 rounded-[10px] border flex items-center justify-center shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d6e66] ${
+                        className={`mt-0.5 w-11 h-11 lg:w-9 lg:h-9 rounded-[10px] border flex items-center justify-center shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174d3b] ${
                           isConsumed
-                            ? 'bg-[#0d6e66] border-[#0d6e66] text-white shadow-xs'
-                            : 'bg-white border-slate-300 text-slate-300 hover:border-[#0d6e66] hover:text-[#0d6e66]'
+                            ? 'bg-[#174d3b] border-[#174d3b] text-white shadow-xs'
+                            : 'bg-white border-slate-300 text-slate-300 hover:border-[#174d3b] hover:text-[#174d3b]'
                         }`}
                       >
                         <Check className="w-4 h-4" />
@@ -800,7 +805,7 @@ export function DailyOverviewView({
                           <span>Zn {stats.zincMg}mg</span>
                           <span>Mg {stats.magnesiumMg}mg</span>
                           <span>NO3 {stats.nitratesMg}mg</span>
-                          <span className="font-semibold text-[#0d6e66]">
+                          <span className="font-semibold text-[#174d3b]">
                             {formatCurrency(stats.costInr, profile.locationId)}
                           </span>
                         </div>
@@ -812,7 +817,7 @@ export function DailyOverviewView({
                       <div
                         role="group"
                         aria-label={`Portion multiplier for ${slotMeta.label}`}
-                        className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-900/[0.07] rounded-[10px]"
+                        className="inline-flex items-center p-0.5 bg-base-300 border border-base-content/10 rounded-[10px]"
                       >
                         <button
                           type="button"
@@ -1086,7 +1091,7 @@ export function DailyOverviewView({
               </div>
               <span
                 className={`text-xs font-mono tabular-nums font-semibold whitespace-nowrap ${
-                  hydrationGlasses >= hydrationTarget ? 'text-[#0d6e66]' : 'text-slate-500'
+                  hydrationGlasses >= hydrationTarget ? 'text-[#174d3b]' : 'text-slate-500'
                 }`}
               >
                 {hydrationGlasses >= hydrationTarget ? 'Goal Met' : `${hydrationPct}%`}
@@ -1209,7 +1214,7 @@ export function DailyOverviewView({
                         : 'Low';
                   const statusColor =
                     item.planned >= item.target
-                      ? 'text-[#0d6e66]'
+                      ? 'text-[#174d3b]'
                       : item.planned >= item.target * 0.8
                         ? 'text-amber-700'
                         : 'text-red-700';
@@ -1242,7 +1247,7 @@ export function DailyOverviewView({
                           style={{ width: `${plannedPct}%` }}
                         />
                         <div
-                          className="absolute inset-y-0 left-0 bg-[#0d6e66] rounded-full transition-all duration-200"
+                          className="absolute inset-y-0 left-0 bg-[#174d3b] rounded-full transition-all duration-200"
                           style={{ width: `${consumedPct}%` }}
                         />
                       </div>
@@ -1275,7 +1280,7 @@ export function DailyOverviewView({
                 </div>
 
                 {nutritionIntelligence.gaps.length === 0 ? (
-                  <p className="text-xs text-[#0d6e66] font-medium">
+                  <p className="text-xs text-[#174d3b] font-medium">
                     All planned daily mineral, protein, and healthy fat baselines are within 95%+ of your estimated targets.
                   </p>
                 ) : (
@@ -1300,7 +1305,7 @@ export function DailyOverviewView({
                               <span className="truncate">
                                 Add <strong className="font-medium text-slate-900">{sug.foodName}</strong>
                               </span>
-                              <span className="font-mono tabular-nums text-[#0d6e66] font-medium whitespace-nowrap shrink-0">
+                              <span className="font-mono tabular-nums text-[#174d3b] font-medium whitespace-nowrap shrink-0">
                                 +{sug.suggestedGrams}g (+{sug.contributionAmount} {sug.unit})
                               </span>
                             </div>
@@ -1313,25 +1318,27 @@ export function DailyOverviewView({
               </div>
             </div>
 
-            {/* Weekly Macro Intake Trend Chart */}
-            <WeeklyMacroTrendChart
-              weekPlan={weekPlan}
-              multipliers={multipliers}
-              consumed={consumed}
-              targets={targets}
-              fatFloorGrams={fatFloorGrams}
-              selectedDay={selectedDay}
-              foodsById={foodsById}
-              mealsById={mealsById}
-            />
+            <Suspense fallback={<div className="skeleton h-64 w-full rounded-2xl" />}>
+              {/* Weekly Macro Intake Trend Chart */}
+              <WeeklyMacroTrendChart
+                weekPlan={weekPlan}
+                multipliers={multipliers}
+                consumed={consumed}
+                targets={targets}
+                fatFloorGrams={fatFloorGrams}
+                selectedDay={selectedDay}
+                foodsById={foodsById}
+                mealsById={mealsById}
+              />
 
-            {/* Weekly Adherence History Bar Chart */}
-            <WeeklyAdherenceBarChart
-              weekHistory={weekHistory}
-              currentAdherencePct={consistency.adherencePct}
-              currentLoggedMeals={consistency.loggedMealsCount}
-              currentTotalMeals={consistency.totalMealsCount}
-            />
+              {/* Weekly Adherence History Bar Chart */}
+              <WeeklyAdherenceBarChart
+                weekHistory={weekHistory}
+                currentAdherencePct={consistency.adherencePct}
+                currentLoggedMeals={consistency.loggedMealsCount}
+                currentTotalMeals={consistency.totalMealsCount}
+              />
+            </Suspense>
 
             {/* WhatsApp & Shareable Plan Bar */}
             <SocialShareBar
@@ -1354,7 +1361,7 @@ export function DailyOverviewView({
               className="hp-btn-secondary w-full sm:w-auto px-4 text-xs sm:text-sm"
             >
               <span>Next: Next Week Prep &amp; Items</span>
-              <ArrowRight className="w-4 h-4 text-[#0d6e66]" />
+              <ArrowRight className="w-4 h-4 text-[#174d3b]" />
             </button>
           </div>
         )}

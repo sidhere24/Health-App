@@ -194,7 +194,7 @@ export function GroceryListView({
                 aria-label="Household servings multiplier"
                 className="inline-flex items-center gap-1 px-2.5 py-0.5 min-h-[44px] lg:min-h-[36px] bg-white border border-slate-900/[0.09] rounded-[10px] shrink-0"
               >
-                <Users className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+                <Users className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
                 <span className="text-xs font-medium text-slate-500 whitespace-nowrap hidden sm:inline">
                   Household:
                 </span>
@@ -256,7 +256,7 @@ export function GroceryListView({
               onClick={() => onOpenAffiliateModal()}
               className="hp-btn-secondary px-3 text-xs lg:min-h-[36px]"
             >
-              <Link2 className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+              <Link2 className="w-3.5 h-3.5 text-[#174d3b] shrink-0" />
               <span className="sm:hidden">Store</span>
               <span className="hidden sm:inline">Preferred Store</span>
             </button>
@@ -325,7 +325,7 @@ export function GroceryListView({
 
         <div className="hp-card p-4 sm:p-5">
           <span className="text-[11px] font-medium text-slate-500">Daily Average Spend</span>
-          <p className="font-mono tabular-nums text-2xl font-semibold text-[#0d6e66] mt-1">
+          <p className="font-mono tabular-nums text-2xl font-semibold text-[#174d3b] mt-1">
             {formatCurrency(summary.dailyAverageCostInr, locationId)}
           </p>
           <p className="text-xs text-slate-500 mt-1">Whole foods, zero supplements</p>
@@ -371,7 +371,7 @@ export function GroceryListView({
           <button
             type="button"
             onClick={() => onOpenAffiliateModal()}
-            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#0d6e66] hover:text-[#0a5852] underline-offset-2 hover:underline self-start sm:self-auto whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-xs font-medium text-[#174d3b] hover:text-[#113b2d] underline-offset-2 hover:underline self-start sm:self-auto whitespace-nowrap"
           >
             Change Preferred Store
           </button>
@@ -396,7 +396,7 @@ export function GroceryListView({
                     {item.practicalQuantityLabel} · {formatCurrency(item.totalCostInr, locationId)}
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0d6e66] whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#174d3b] whitespace-nowrap shrink-0">
                   <span>{link.sourceLabel}</span>
                   <ExternalLink className="w-3 h-3" />
                 </span>
@@ -414,7 +414,7 @@ export function GroceryListView({
           <button
             type="button"
             onClick={onOpenLegalModal}
-            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-[#0d6e66] hover:text-[#0a5852] font-medium underline underline-offset-2 whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-[#174d3b] hover:text-[#113b2d] font-medium underline underline-offset-2 whitespace-nowrap"
           >
             Privacy & Health Disclaimer
           </button>
@@ -454,7 +454,7 @@ export function GroceryListView({
                 aria-pressed={active}
                 className={`px-3 py-1.5 min-h-[44px] lg:min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#0d6e66] text-white border-[#0d6e66]'
+                    ? 'bg-[#174d3b] text-white border-[#174d3b]'
                     : 'bg-white text-slate-600 border-slate-900/[0.09] hover:text-slate-950 hover:bg-slate-50'
                 }`}
               >
@@ -531,8 +531,8 @@ export function GroceryListView({
                             <span
                               className={`w-6 h-6 lg:w-7 lg:h-7 rounded-lg border flex items-center justify-center transition-all duration-150 ${
                                 isChecked
-                                  ? 'bg-[#0d6e66] border-[#0d6e66] text-white'
-                                  : 'bg-white border-slate-300 text-transparent group-hover:border-[#0d6e66]'
+                                  ? 'bg-[#174d3b] border-[#174d3b] text-white'
+                                  : 'bg-white border-slate-300 text-transparent group-hover:border-[#174d3b]'
                               }`}
                             >
                               <Check className="w-3.5 h-3.5" />
@@ -612,7 +612,7 @@ export function GroceryListView({
             className="hp-btn-secondary flex-1 lg:flex-none px-4 text-xs sm:text-[13px] lg:min-h-[38px]"
           >
             <span>Next: Lab Tests AI</span>
-            <ArrowRight className="w-4 h-4 text-[#0d6e66]" />
+            <ArrowRight className="w-4 h-4 text-[#174d3b]" />
           </button>
         </div>
       )}

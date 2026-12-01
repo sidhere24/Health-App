@@ -14,7 +14,7 @@ export function BrandMark({ className = 'w-7 h-7' }: BrandMarkProps) {
       aria-hidden="true"
       className={className}
     >
-      <rect width="32" height="32" rx="9" fill="#0D6E66" />
+      <rect width="32" height="32" rx="9" fill="#174D3B" />
       <rect
         x="0.5"
         y="0.5"

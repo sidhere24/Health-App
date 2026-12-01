@@ -214,11 +214,11 @@ export function MealSwapModal({
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
                     {!isCurrent && currentStats && (
                       <div className="text-xs font-mono tabular-nums text-slate-500 text-right">
-                        <span className={proteinDelta >= 0 ? 'text-[#0d6e66]' : 'text-amber-700'}>
+                        <span className={proteinDelta >= 0 ? 'text-[#174d3b]' : 'text-amber-700'}>
                           {proteinDelta >= 0 ? `+${proteinDelta}` : proteinDelta}g P
                         </span>
                         <span className="mx-1.5 text-slate-300">·</span>
-                        <span className={costDelta <= 0 ? 'text-[#0d6e66]' : 'text-amber-700'}>
+                        <span className={costDelta <= 0 ? 'text-[#174d3b]' : 'text-amber-700'}>
                           {costDelta >= 0
                             ? `+${formatCurrency(costDelta, locationId)}`
                             : `-${formatCurrency(Math.abs(costDelta), locationId)}`}
@@ -236,7 +236,7 @@ export function MealSwapModal({
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[36px] rounded-[10px] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         isCurrent
                           ? 'bg-slate-100 text-slate-500 cursor-default'
-                          : 'bg-[#0d6e66] text-white hover:bg-[#0a5852]'
+                          : 'bg-[#174d3b] text-white hover:bg-[#113b2d]'
                       }`}
                     >
                       {isCurrent ? (
