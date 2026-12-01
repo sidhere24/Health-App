@@ -231,6 +231,24 @@ const MEAT_FOOD_IDS = new Set([
   'rohu_fish',
 ]);
 
+export function isFoodCompatibleWithDiet(
+  foodId: string,
+  diet: 'non-veg' | 'eggetarian' | 'vegetarian' = 'non-veg',
+  food?: WholeFood
+): boolean {
+  if (diet === 'non-veg') return true;
+  const hay = `${foodId} ${food?.name ?? ''} ${food?.localName ?? ''}`.toLowerCase();
+  const isMeatOrFish =
+    MEAT_FOOD_IDS.has(foodId) ||
+    /\b(chicken|mutton|beef|pork|turkey|fish|salmon|tuna|sardine|mackerel|rohu|shrimp|prawn|seafood|meat|cod|trout|lamb|anchovy)\b/.test(
+      hay
+    );
+  if (isMeatOrFish) return false;
+  if (diet === 'eggetarian') return true;
+  const isEgg = foodId === 'whole_eggs' || /\b(egg|eggs|omelette|omelet)\b/.test(hay);
+  return !isEgg;
+}
+
 export function getMealDietType(meal: MealTemplate): 'non-veg' | 'eggetarian' | 'vegetarian' {
   const hasMeat = meal.ingredients.some((i) => MEAT_FOOD_IDS.has(i.foodId));
   if (hasMeat) return 'non-veg';

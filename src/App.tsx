@@ -12,6 +12,7 @@ import { MealSwapModal } from './components/MealSwapModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OnboardingWizard } from './components/OnboardingWizard';
+import { QuickLogModal } from './components/QuickLogModal';
 import { type ActiveTab, SidebarNav } from './components/SidebarNav';
 import { TopBar } from './components/TopBar';
 import { WeeklyPrepView, type WeeklySection } from './components/WeeklyPrepView';
@@ -30,6 +31,7 @@ import type {
   GoalMode,
   HydrationState,
   LabAiInsightReport,
+  LabHistoryEntry,
   LocationId,
   MealDifficulty,
   MealSlot,
@@ -64,6 +66,7 @@ import {
   MEALS_BY_ID,
   scalePortionsToTarget,
 } from './utils/nutrition';
+import { validateHydraPrepBackup } from './utils/nutritionIntelligence';
 import { getShareFromUrl } from './utils/sharing';
 
 const STORAGE_KEY = 'hydraprep_state_v1';
@@ -87,6 +90,8 @@ interface PersistedState {
   aiLocalPlan: AiLocalMealPlan | null;
   isAiPlanActive: boolean;
   labReport: LabAiInsightReport | null;
+  labHistory: LabHistoryEntry[];
+  aiConsentGranted: boolean;
   textSize: TextSizeMode;
 }
 
@@ -144,6 +149,8 @@ function loadInitialState(): PersistedState {
     aiLocalPlan: null,
     isAiPlanActive: false,
     labReport: null,
+    labHistory: [],
+    aiConsentGranted: false,
     textSize: 'standard',
   };
 
@@ -247,6 +254,8 @@ function loadInitialState(): PersistedState {
       aiLocalPlan,
       isAiPlanActive: Boolean(parsed.isAiPlanActive && aiLocalPlan),
       labReport: parsedLabReport,
+      labHistory: Array.isArray(parsed.labHistory) ? parsed.labHistory.slice(0, 15) : [],
+      aiConsentGranted: Boolean(parsed.aiConsentGranted),
       textSize: parsed.textSize === 'large' ? 'large' : 'standard',
     };
   } catch {
@@ -271,6 +280,7 @@ export default function App() {
   const [affiliateFocusFoodId, setAffiliateFocusFoodId] = useState<string | null>(null);
   const [customFoodModalOpen, setCustomFoodModalOpen] = useState(false);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [quickLogModalOpen, setQuickLogModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastNotification | null>(null);
   const [localStorageWarningDismissed, setLocalStorageWarningDismissed] = useState(false);
 
@@ -998,6 +1008,8 @@ export default function App() {
       aiLocalPlan: prev.aiLocalPlan,
       isAiPlanActive: false,
       labReport: prev.labReport,
+      labHistory: prev.labHistory,
+      aiConsentGranted: prev.aiConsentGranted,
       textSize: prev.textSize,
       affiliateConfig: {
         ...prev.affiliateConfig,
@@ -1009,6 +1021,149 @@ export default function App() {
       setState(snapshot);
       setToast(null);
     });
+  };
+
+  const handleSetAiConsent = (granted: boolean) => {
+    setState((prev) => ({ ...prev, aiConsentGranted: granted }));
+    showToast(
+      granted
+        ? 'External Gemini AI processing enabled'
+        : 'External Gemini AI paused (offline-only mode)'
+    );
+  };
+
+  const handleConfirmVoiceOrPhoto = (payload: {
+    action: 'consume' | 'plan';
+    day: DayOfWeek;
+    slot: MealSlot;
+    mealId?: string;
+    note: string;
+  }) => {
+    const snapshotWeek = state.weekPlan;
+    const snapshotConsumed = state.consumed;
+    const targetMeal = payload.mealId ? activeMealsById[payload.mealId] : undefined;
+
+    setState((prev) => ({
+      ...prev,
+      weekPlan:
+        payload.mealId && activeMealsById[payload.mealId]
+          ? {
+              ...prev.weekPlan,
+              [payload.day]: {
+                ...prev.weekPlan[payload.day],
+                [payload.slot]: payload.mealId,
+              },
+            }
+          : prev.weekPlan,
+      consumed:
+        payload.action === 'consume'
+          ? {
+              ...prev.consumed,
+              [payload.day]: {
+                ...prev.consumed[payload.day],
+                [payload.slot]: true,
+              },
+            }
+          : prev.consumed,
+    }));
+
+    const label = targetMeal ? targetMeal.name : SLOT_LABELS[payload.slot];
+    showToast(
+      payload.action === 'consume'
+        ? `Quick-logged ${label} (${payload.day} ${SLOT_LABELS[payload.slot]})`
+        : `Scheduled ${label} for ${payload.day} ${SLOT_LABELS[payload.slot]}`,
+      () => {
+        setState((prev) => ({
+          ...prev,
+          weekPlan: snapshotWeek,
+          consumed: snapshotConsumed,
+        }));
+        setToast(null);
+      }
+    );
+  };
+
+  const handleLabReportGenerated = (report: LabAiInsightReport, sourceLabel = 'Lab Analysis') => {
+    const entry: LabHistoryEntry = {
+      id: report.id || `lab_${Date.now()}`,
+      analyzedAt: report.generatedAt || new Date().toISOString(),
+      mode: report.mode,
+      sourceLabel,
+      report,
+    };
+    setState((prev) => ({
+      ...prev,
+      labReport: report,
+      labHistory: [entry, ...prev.labHistory.filter((item) => item.id !== entry.id)].slice(0, 15),
+    }));
+  };
+
+  const handleSelectLabHistoryEntry = (entry: LabHistoryEntry) => {
+    setState((prev) => ({ ...prev, labReport: entry.report }));
+    showToast(`Loaded lab analysis: ${entry.sourceLabel}`);
+  };
+
+  const handleDeleteLabHistoryEntry = (entryId: string) => {
+    setState((prev) => {
+      const nextHistory = prev.labHistory.filter((item) => item.id !== entryId);
+      const nextReport =
+        prev.labReport?.id === entryId ? (nextHistory[0]?.report ?? null) : prev.labReport;
+      return {
+        ...prev,
+        labHistory: nextHistory,
+        labReport: nextReport,
+      };
+    });
+    showToast('Removed saved lab report from device');
+  };
+
+  const handleExportBackupJson = () => {
+    const payload = {
+      app: 'HydraPrep',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    anchor.href = url;
+    anchor.download = `hydraprep-backup-${dateStamp}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+    showToast('Exported full HydraPrep backup (JSON)');
+  };
+
+  const handleImportBackupJson = (rawJson: string): { ok: boolean; message: string } => {
+    const validation = validateHydraPrepBackup(rawJson);
+    if (!validation.ok) {
+      return { ok: false, message: validation.error };
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(validation.data));
+      const restored = loadInitialState();
+      setState(restored);
+      showToast('Restored HydraPrep backup from JSON');
+      return { ok: true, message: 'Backup restored successfully.' };
+    } catch {
+      return { ok: false, message: 'Could not save imported backup to local storage.' };
+    }
+  };
+
+  const handleClearAllLocalData = () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+    setState(loadInitialState());
+    setLegalModalOpen(false);
+    showToast('Cleared all local HydraPrep data from this device');
   };
 
   const handleToggleTextSize = () => {
@@ -1167,6 +1322,7 @@ export default function App() {
                 setWeeklySection('ai');
                 setActiveTab('weekly');
               }}
+              onOpenQuickLog={() => setQuickLogModalOpen(true)}
               onJumpToNextWeek={() => {
                 setWeeklySection('next_week');
                 setActiveTab('weekly');
@@ -1265,9 +1421,12 @@ export default function App() {
             <LabInsightsView
               profile={state.profile}
               savedReport={state.labReport}
-              onReportGenerated={(report) =>
-                setState((prev) => ({ ...prev, labReport: report }))
-              }
+              labHistory={state.labHistory}
+              aiConsentGranted={state.aiConsentGranted}
+              onSetAiConsent={handleSetAiConsent}
+              onReportGenerated={handleLabReportGenerated}
+              onSelectHistoryEntry={handleSelectLabHistoryEntry}
+              onDeleteHistoryEntry={handleDeleteLabHistoryEntry}
               onJumpToNextWeek={() => {
                 setWeeklySection('next_week');
                 setActiveTab('weekly');
@@ -1358,9 +1517,27 @@ export default function App() {
         onClose={() => setCustomFoodModalOpen(false)}
       />
 
+      <QuickLogModal
+        isOpen={quickLogModalOpen}
+        selectedDay={state.selectedDay}
+        profile={state.profile}
+        targets={targets}
+        foodsById={localizedFoodsById}
+        mealsById={activeMealsById}
+        aiConsentGranted={state.aiConsentGranted}
+        onSetAiConsent={handleSetAiConsent}
+        onConfirmVoiceOrPhoto={handleConfirmVoiceOrPhoto}
+        onClose={() => setQuickLogModalOpen(false)}
+      />
+
       <LegalComplianceModal
         isOpen={legalModalOpen}
         onClose={() => setLegalModalOpen(false)}
+        aiConsentGranted={state.aiConsentGranted}
+        onSetAiConsent={handleSetAiConsent}
+        onExportBackup={handleExportBackupJson}
+        onImportBackup={handleImportBackupJson}
+        onClearAllData={handleClearAllLocalData}
       />
 
       <MobileBottomNav

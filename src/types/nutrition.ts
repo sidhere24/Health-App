@@ -308,4 +308,10 @@ export interface LabFileAttachment {
   dataBase64: string;
 }
 
-
+export interface LabHistoryEntry {
+  id: string;
+  analyzedAt: string;
+  mode: 'analyze_results' | 'suggest_tests';
+  sourceLabel: string;
+  report: LabAiInsightReport;
+}

@@ -8,7 +8,9 @@ import {
   Copy,
   FileText,
   FlaskConical,
+  History,
   Loader2,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -17,6 +19,7 @@ import { REGIONS } from '../data/regions';
 import type {
   LabAiInsightReport,
   LabFileAttachment,
+  LabHistoryEntry,
   LabMarkerStatus,
   UserProfile,
 } from '../types/nutrition';
@@ -30,7 +33,12 @@ import {
 interface LabInsightsViewProps {
   profile: UserProfile;
   savedReport: LabAiInsightReport | null;
-  onReportGenerated: (report: LabAiInsightReport) => void;
+  labHistory?: LabHistoryEntry[];
+  aiConsentGranted: boolean;
+  onSetAiConsent: (granted: boolean) => void;
+  onReportGenerated: (report: LabAiInsightReport, sourceLabel?: string) => void;
+  onSelectHistoryEntry?: (entry: LabHistoryEntry) => void;
+  onDeleteHistoryEntry?: (entryId: string) => void;
   onJumpToNextWeek: () => void;
   onNotify?: (message: string) => void;
 }
@@ -50,7 +58,12 @@ const STATUS_STYLE: Record<LabMarkerStatus, { label: string; className: string }
 export function LabInsightsView({
   profile,
   savedReport,
+  labHistory = [],
+  aiConsentGranted,
+  onSetAiConsent,
   onReportGenerated,
+  onSelectHistoryEntry,
+  onDeleteHistoryEntry,
   onJumpToNextWeek,
   onNotify,
 }: LabInsightsViewProps) {
@@ -111,6 +124,12 @@ export function LabInsightsView({
 
   const runGeminiLabRequest = async (mode: 'analyze_results' | 'suggest_tests') => {
     setErrorMsg(null);
+    if (!aiConsentGranted) {
+      setErrorMsg(
+        'Please enable External AI Processing consent first before sending lab inputs to Gemini AI.'
+      );
+      return;
+    }
     if (mode === 'analyze_results' && !pastedResults.trim() && !fileAttachment) {
       setErrorMsg('Upload a lab photo/PDF or paste your test values first — or click "Suggest Tests for Me".');
       return;
@@ -149,7 +168,14 @@ export function LabInsightsView({
         return;
       }
 
-      onReportGenerated(data.report);
+      const sourceLabel =
+        mode === 'suggest_tests'
+          ? 'Personalized Test Panel'
+          : fileAttachment
+            ? fileAttachment.fileName
+            : 'Pasted Lab Values';
+
+      onReportGenerated(data.report, sourceLabel);
       setSubScreen(mode === 'suggest_tests' ? 'tests' : 'insights');
       onNotify?.(
         mode === 'suggest_tests'
@@ -386,6 +412,28 @@ export function LabInsightsView({
             </div>
           </div>
 
+          {/* Explicit External AI Processing Consent */}
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50/90 border border-slate-900/[0.08] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={aiConsentGranted}
+              onChange={(e) => {
+                onSetAiConsent(e.target.checked);
+                if (e.target.checked) setErrorMsg(null);
+              }}
+              className="mt-0.5 w-5 h-5 rounded accent-[#0d6e66] shrink-0 cursor-pointer"
+            />
+            <div className="space-y-0.5 text-xs leading-relaxed">
+              <span className="font-semibold text-slate-950 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0d6e66] shrink-0" />
+                <span>External AI Processing Consent</span>
+              </span>
+              <span className="block text-slate-600">
+                I consent to sending my uploaded lab file or pasted values to Gemini AI for educational nutrition insights (never written to disk). Offline baseline test suggestions work without consent.
+              </span>
+            </div>
+          </label>
+
           <div className="pt-4 border-t border-slate-900/[0.06] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
@@ -399,7 +447,7 @@ export function LabInsightsView({
 
             <button
               type="button"
-              disabled={loadingMode !== null}
+              disabled={loadingMode !== null || !aiConsentGranted}
               onClick={() => runGeminiLabRequest('analyze_results')}
               className="hp-btn-primary px-5 text-xs sm:text-sm"
             >
@@ -467,6 +515,23 @@ export function LabInsightsView({
               </button>
             </div>
           </div>
+
+          {!aiConsentGranted && (
+            <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-900/[0.07] text-xs text-slate-700 cursor-pointer min-h-[44px]">
+              <input
+                type="checkbox"
+                checked={aiConsentGranted}
+                onChange={(e) => {
+                  onSetAiConsent(e.target.checked);
+                  if (e.target.checked) setErrorMsg(null);
+                }}
+                className="w-4 h-4 rounded accent-[#0d6e66] shrink-0 cursor-pointer"
+              />
+              <span>
+                Enable External AI Processing consent to personalize tests with Gemini AI (baseline panel below works offline).
+              </span>
+            </label>
+          )}
 
           <div className="divide-y divide-slate-900/[0.06] border border-slate-900/[0.07] rounded-xl overflow-hidden">
             {displayedTests.map((test) => {
@@ -683,6 +748,90 @@ export function LabInsightsView({
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {/* Persistent Local Lab History */}
+      {labHistory.length > 0 && (
+        <section
+          aria-label="Saved Lab Analysis History"
+          className="hp-card p-5 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-[#0d6e66] shrink-0" />
+              <h3 className="font-display text-sm sm:text-base font-semibold text-slate-950">
+                Saved Lab History ({labHistory.length})
+              </h3>
+            </div>
+            <span className="text-[11px] text-slate-500">Stored locally on this device</span>
+          </div>
+
+          <div className="divide-y divide-slate-900/[0.06] border border-slate-900/[0.07] rounded-xl overflow-hidden">
+            {labHistory.map((entry) => {
+              const isActive = savedReport?.id === entry.report.id;
+              const dateLabel = (() => {
+                try {
+                  return new Date(entry.analyzedAt).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  });
+                } catch {
+                  return entry.analyzedAt;
+                }
+              })();
+
+              return (
+                <div
+                  key={entry.id}
+                  className={`p-3.5 flex items-center justify-between gap-3 ${
+                    isActive ? 'bg-teal-50/40' : 'bg-white'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectHistoryEntry?.(entry);
+                      setSubScreen('insights');
+                    }}
+                    className="flex-1 min-w-0 text-left min-h-[44px] flex flex-col justify-center"
+                  >
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                      <span className="font-semibold text-slate-950 truncate">
+                        {entry.sourceLabel}
+                      </span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums text-slate-500">{dateLabel}</span>
+                      {isActive && (
+                        <>
+                          <span className="text-slate-300" aria-hidden="true">·</span>
+                          <span className="text-[#0d6e66] font-semibold">Viewing</span>
+                        </>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 truncate mt-0.5">
+                      {entry.report.extractedMarkers.length > 0
+                        ? `${entry.report.extractedMarkers.length} biomarkers · `
+                        : ''}
+                      {entry.report.summary}
+                    </p>
+                  </button>
+
+                  {onDeleteHistoryEntry && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteHistoryEntry(entry.id)}
+                      aria-label={`Delete saved lab report from ${dateLabel}`}
+                      className="inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
     </div>

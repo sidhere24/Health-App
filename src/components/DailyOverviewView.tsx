@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Droplets,
   ExternalLink,
+  Mic,
   Minus,
   MoreHorizontal,
   Plus,
@@ -52,6 +53,10 @@ import {
   MEAL_DIFFICULTIES,
   MEALS_BY_ID,
 } from '../utils/nutrition';
+import {
+  analyzeDailyNutritionIntelligence,
+  type TrackedNutrientKey,
+} from '../utils/nutritionIntelligence';
 import { SocialShareBar } from './SocialShareBar';
 import { WeeklyAdherenceBarChart } from './WeeklyAdherenceBarChart';
 import { WeeklyMacroTrendChart } from './WeeklyMacroTrendChart';
@@ -83,6 +88,7 @@ interface DailyOverviewViewProps {
   onStartNewWeek?: () => void;
   activeAiLocation?: string | null;
   onOpenAiPlanner?: () => void;
+  onOpenQuickLog?: () => void;
   onJumpToNextWeek?: () => void;
   onboardingSlot?: ReactNode;
 }
@@ -128,6 +134,7 @@ export function DailyOverviewView({
   onStartNewWeek,
   activeAiLocation = null,
   onOpenAiPlanner,
+  onOpenQuickLog,
   onJumpToNextWeek,
   onboardingSlot,
 }: DailyOverviewViewProps) {
@@ -279,8 +286,30 @@ export function DailyOverviewView({
     setExpandedMeals((prev) => ({ ...prev, [slot]: !prev[slot] }));
   };
 
-  const microGauges = [
+  const nutritionIntelligence = useMemo(
+    () =>
+      analyzeDailyNutritionIntelligence(
+        daySelection,
+        dayMults,
+        targets,
+        profile,
+        foodsById,
+        mealsById
+      ),
+    [daySelection, dayMults, targets, profile, foodsById, mealsById]
+  );
+
+  const microGauges: Array<{
+    key: TrackedNutrientKey;
+    label: string;
+    subtitle: string;
+    consumed: number;
+    planned: number;
+    target: number;
+    unit: string;
+  }> = [
     {
+      key: 'zincMg',
       label: 'Zinc',
       subtitle: microSubtitles.zinc,
       consumed: eaten.zincMg,
@@ -289,6 +318,7 @@ export function DailyOverviewView({
       unit: 'mg',
     },
     {
+      key: 'magnesiumMg',
       label: 'Magnesium',
       subtitle: microSubtitles.magnesium,
       consumed: eaten.magnesiumMg,
@@ -297,6 +327,7 @@ export function DailyOverviewView({
       unit: 'mg',
     },
     {
+      key: 'seleniumMcg',
       label: 'Selenium',
       subtitle: microSubtitles.selenium,
       consumed: eaten.seleniumMcg,
@@ -305,6 +336,7 @@ export function DailyOverviewView({
       unit: 'mcg',
     },
     {
+      key: 'nitratesMg',
       label: 'Dietary Nitrates',
       subtitle: microSubtitles.nitrates,
       consumed: eaten.nitratesMg,
@@ -565,6 +597,18 @@ export function DailyOverviewView({
               className="hp-btn-secondary w-full sm:w-auto text-xs"
             >
               Archive &amp; New Week
+            </button>
+          )}
+
+          {onOpenQuickLog && (
+            <button
+              type="button"
+              onClick={onOpenQuickLog}
+              aria-label="Open Quick Log by Voice or Photo"
+              className="hp-btn-soft w-full sm:w-auto px-3.5 text-xs sm:text-[13px]"
+            >
+              <Mic className="w-3.5 h-3.5" />
+              <span>Quick Log</span>
             </button>
           )}
 
@@ -1140,17 +1184,20 @@ export function DailyOverviewView({
         {showInsights && (
           <div className="space-y-5">
             {/* Essential Minerals & Vitality Panel */}
-            <div className="hp-card p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200">
+            <div className="hp-card p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-900/[0.06]">
                 <div>
-                  <h4 className="font-display text-sm sm:text-base font-semibold text-slate-900">
-                    Essential Minerals & Vitality ({SEX_LABELS[sex]} · {ageGroup.id} yrs)
+                  <h4 className="font-display text-sm sm:text-base font-semibold text-slate-950">
+                    Essential Minerals &amp; Vitality ({SEX_LABELS[sex]} · {ageGroup.id} yrs)
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 mt-0.5">{ageGuidance}</p>
                 </div>
+                <span className="text-[11px] font-medium text-slate-500 shrink-0">
+                  Estimated dietary intake · Not lab-confirmed
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 pt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                 {microGauges.map((item) => {
                   const plannedPct = Math.min(100, Math.round((item.planned / item.target) * 100));
                   const consumedPct = Math.min(100, Math.round((item.consumed / item.target) * 100));
@@ -1162,25 +1209,26 @@ export function DailyOverviewView({
                         : 'Low';
                   const statusColor =
                     item.planned >= item.target
-                      ? 'text-teal-700'
+                      ? 'text-[#0d6e66]'
                       : item.planned >= item.target * 0.8
                         ? 'text-amber-700'
                         : 'text-red-700';
+                  const topSource = nutritionIntelligence.topContributors[item.key]?.[0];
 
                   return (
                     <div key={item.label} className="space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
                         <div>
-                          <span className="text-sm font-semibold text-slate-900">{item.label}</span>
-                          <span className="block text-xs text-slate-600">{item.subtitle}</span>
+                          <span className="text-sm font-semibold text-slate-950">{item.label}</span>
+                          <span className="block text-xs text-slate-500">{item.subtitle}</span>
                         </div>
-                        <span className={`text-sm font-semibold whitespace-nowrap ${statusColor}`}>
+                        <span className={`text-xs font-semibold whitespace-nowrap ${statusColor}`}>
                           {statusText}
                         </span>
                       </div>
 
                       <div className="flex items-baseline justify-between text-xs font-mono tabular-nums">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-950">
                           {item.consumed} {item.unit}
                         </span>
                         <span className="text-slate-500">
@@ -1194,13 +1242,74 @@ export function DailyOverviewView({
                           style={{ width: `${plannedPct}%` }}
                         />
                         <div
-                          className="absolute inset-y-0 left-0 bg-teal-700 rounded-full transition-all duration-200"
+                          className="absolute inset-y-0 left-0 bg-[#0d6e66] rounded-full transition-all duration-200"
                           style={{ width: `${consumedPct}%` }}
                         />
                       </div>
+
+                      {topSource && (
+                        <div className="flex items-baseline justify-between gap-1.5 text-[11px] text-slate-500">
+                          <span className="truncate">
+                            Top: <span className="font-medium text-slate-700">{topSource.foodName}</span>
+                          </span>
+                          <span className="font-mono tabular-nums text-slate-600 whitespace-nowrap shrink-0">
+                            {topSource.amount} {topSource.unit}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Pure-Logic Nutrition Intelligence & Gap Advisor */}
+              <div className="pt-4 border-t border-slate-900/[0.06] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <h5 className="font-display text-xs sm:text-sm font-semibold text-slate-950">
+                    Whole-Food Gap Advisor ({selectedDay})
+                  </h5>
+                  <span className="text-[11px] text-slate-500">
+                    Filtered for {profile.diet ?? 'non-veg'} diet
+                    {excludedAllergens.length > 0 ? ' & excluded allergens' : ''} · Dietary estimate only
+                  </span>
+                </div>
+
+                {nutritionIntelligence.gaps.length === 0 ? (
+                  <p className="text-xs text-[#0d6e66] font-medium">
+                    All planned daily mineral, protein, and healthy fat baselines are within 95%+ of your estimated targets.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {nutritionIntelligence.gaps.map((gap) => (
+                      <div
+                        key={gap.key}
+                        className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-900/[0.06] space-y-2"
+                      >
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <span className="font-semibold text-slate-950">{gap.label}</span>
+                          <span className="font-mono tabular-nums text-amber-700 font-semibold">
+                            −{gap.shortfall} {gap.unit} ({gap.planned}/{gap.target} {gap.unit})
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {gap.suggestions.slice(0, 2).map((sug) => (
+                            <div
+                              key={sug.foodId}
+                              className="flex items-baseline justify-between gap-2 text-xs text-slate-600"
+                            >
+                              <span className="truncate">
+                                Add <strong className="font-medium text-slate-900">{sug.foodName}</strong>
+                              </span>
+                              <span className="font-mono tabular-nums text-[#0d6e66] font-medium whitespace-nowrap shrink-0">
+                                +{sug.suggestedGrams}g (+{sug.contributionAmount} {sug.unit})
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
