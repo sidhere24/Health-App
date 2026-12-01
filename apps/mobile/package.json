@@ -1,0 +1,31 @@
+{
+  "name": "@hydraprep/mobile",
+  "version": "2.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "test": "node --import tsx --test src/storage/offlineQueue.test.ts"
+  },
+  "dependencies": {
+    "@hydraprep/design-tokens": "*",
+    "@hydraprep/domain": "*",
+    "@hydraprep/nutrition-engine": "*",
+    "expo": "~53.0.0",
+    "expo-image-picker": "~16.1.0",
+    "expo-keep-awake": "~14.1.0",
+    "expo-notifications": "~0.31.0",
+    "expo-secure-store": "~14.2.0",
+    "expo-sqlite": "~15.2.0",
+    "expo-status-bar": "~2.2.0",
+    "react": "19.0.1",
+    "react-native": "0.79.2",
+    "react-native-safe-area-context": "5.4.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.0.10",
+    "typescript": "~5.8.3"
+  }
+}

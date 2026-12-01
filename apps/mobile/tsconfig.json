@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@hydraprep/domain": ["../../packages/domain/src/index.ts"],
+      "@hydraprep/design-tokens": ["../../packages/design-tokens/src/index.ts"],
+      "@hydraprep/nutrition-engine": ["../../packages/nutrition-engine/src/index.ts"]
+    }
+  },
+  "include": ["App.tsx", "src/**/*"]
+}

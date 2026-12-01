@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "HydraPrep",
+    "slug": "hydraprep",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "scheme": "hydraprep",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F8F7F1",
+    "splash": {
+      "backgroundColor": "#174D3B",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hydraprep.wellness",
+      "infoPlist": {
+        "NSCameraUsageDescription": "HydraPrep uses the camera only when you choose Snap-to-Log to identify whole foods on your plate or scan grocery items.",
+        "NSPhotoLibraryUsageDescription": "Select a meal photo or lab report PDF/image you choose to review with HydraPrep.",
+        "NSMicrophoneUsageDescription": "Speak meals naturally (e.g., 'Log oats bowl for breakfast') for hands-free nutrition tracking."
+      }
+    },
+    "android": {
+      "package": "com.hydraprep.wellness",
+      "adaptiveIcon": {
+        "backgroundColor": "#174D3B"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow HydraPrep to photograph your meal when you tap Snap-to-Log."
+        }
+      ]
+    ]
+  }
+}
